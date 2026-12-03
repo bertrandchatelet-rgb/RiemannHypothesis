@@ -1,6 +1,6 @@
 # References for the 26 proof-path axioms (`riemannHypothesis_proved`)
 
-English translation of [`axioms-ref.md`](axioms-ref.md) — kept in sync manually.
+English translation of [`axioms-ref.fr.md`](axioms-ref.fr.md) — kept in sync manually.
 
 This file lists, one by one, the **26 non-standard axioms** on which the final theorem
 `riemannHypothesis_proved` (the standard mathlib statement `RiemannHypothesis`) actually
@@ -8,9 +8,9 @@ depends — i.e. the axioms that appear in `#print axioms riemannHypothesis_prov
 therefore **on the proof path**.
 
 > The ~95 other `axiom` declarations in the centralised file
-> [`RiemannHypothesis/Axioms.lean`](RiemannHypothesis/Axioms.lean) are **off the path**
+> [`RiemannHypothesis/Axioms.lean`](../RiemannHypothesis/Axioms.lean) are **off the path**
 > (dead code for the final statement) and are deliberately not listed here. See the
-> thematic census in [`README.md`](README.md) §3 (line 369).
+> thematic census in [`README.md`](axioms-full.md) §3 (line 369).
 
 ## `#print axioms` trace (verified on 2026-03-12)
 
@@ -40,16 +40,16 @@ constants and are not treated here.
 > would be trying to hide in order to make the proof go through: the `#print axioms` trace
 > above is the **machine-checkable guarantee** that the final theorem depends *only* on
 > these 26 statements (plus the 3 base logical constants), and the docstrings of
-> [`Axioms.lean`](RiemannHypothesis/Axioms.lean) pin, for each of them, the exact
+> [`Axioms.lean`](../RiemannHypothesis/Axioms.lean) pin, for each of them, the exact
 > **classical theorem** it stands for. Each axiom is therefore a **named bookmark** to a
 > classical result that **mathlib does not yet contain**; as soon as mathlib does (or an
 > elementary reduction suffices), the axiom is discharged and becomes a theorem. Already
 > de-axiomatized on this path: `rosser_schoenfeld_shift` → `shiftConstant_le_poly`,
 > `weilOpP_eq` (definition), `minPositiveEnergy_nonneg`, `weilAnsatz_norm` (theorem by
 > normalization of `weilAnsatz`), `projectionCoeff_abs_le_one`, `fact64_*`,
-> `theta_hat_paley_wiener_uniform`, `e3_triangle_bound_corrected` (see [README](README.md) §3).
+> `theta_hat_paley_wiener_uniform`, `e3_triangle_bound_corrected` (see [README](axioms-full.md) §3).
 > The same library-gap diagnosis is spelled out for the Dirichlet–Lévy and
-> `aOperatorNorm_le_4lam` reductions in [README](README.md) §3 (lines 298–301 and 326–329).
+> `aOperatorNorm_le_4lam` reductions in [README](axioms-full.md) §3 (lines 298–301 and 326–329).
 
 **Big missing pieces of mathlib, by theme** (what blocks the *real* de-axiomatization of
 each block — none of them is a new mathematical difficulty):
@@ -59,10 +59,10 @@ each block — none of them is a new mathematical difficulty):
 | **Theorem 6.1 — Toeplitz–Weil kernel** (5 axioms) | the **Weil explicit formula** and the **Dirichlet–Lévy kernel** `η_λ` built on the measure `M_λ` (`∫(1−cos ξt) dM_λ(t)`): this is what yields `weilKernel_integrable`, `weilKernel_even` and `theta_hat_ne_zero` (Weil 1952). On top of it, the Galerkin passage `weil_galerkin_sequence` (convergence of spectral projectors + Weierstrass/Morera, plus the Fejér–Riesz / Herglotz / Szegő / Cohn interlacing machinery — the latter is **off the final proof path**). `thetaAnsatz_norm` is the only **structural** entry of the block: the normalization of the recentered minimizer `θ_x`, constructed inside the project. |
 | **Theorem 6.4 — PSWF** (4 axioms) | the whole theory of **prolate spheroidal wave functions** (S-P-L 1961): Fourier→spectral transfer, Hermite–Weber tails, Landau–Widom logistic transition, contraction `λ_n ≤ 1`. mathlib has no theory of the concentration operator. |
 | **Stage 4 E3** (12 axioms) | bounds coming from the **explicit formula** (`e3_error_bound`), **Kato spectral theory** (KLMN/Krein: `error_norm_eq_L2`, `galerkin_gap_bridge`), integrability/L² of the PSWF, **Perron–Frobenius / Krein–Rutman** (`projectionCoeff_nonneg`), **Paley–Wiener / Hadamard / Titchmarsh** growth (`theta_hat_exp_type_uniform`, `Xi_complex_exp_type`). |
-| **e_2b** (5 axioms) | **Weil's positivity criterion** `RH ⟺ Σ_v W_v(g∗g*) ≤ 0` and its Dirichlet–Lévy realization `M_λ ≥ 0` (`weilOpP_nonneg`), **explicit formula + PNT** (`aOperatorNorm_le_4lam`; formalizing the explicit formula is blocked by the absence in mathlib of the zero-set `Σ_ρ`, its symmetric summation, the density `N(T)` and Perron summation — [README](README.md) §3, lines 298–301), **Kato VI** (self-adjointness), **Plancherel + Thm 6.4** (`prolateDefect_le_fact64`). |
+| **e_2b** (5 axioms) | **Weil's positivity criterion** `RH ⟺ Σ_v W_v(g∗g*) ≤ 0` and its Dirichlet–Lévy realization `M_λ ≥ 0` (`weilOpP_nonneg`), **explicit formula + PNT** (`aOperatorNorm_le_4lam`; formalizing the explicit formula is blocked by the absence in mathlib of the zero-set `Σ_ρ`, its symmetric summation, the density `N(T)` and Perron summation — [README](axioms-full.md) §3, lines 298–301), **Kato VI** (self-adjointness), **Plancherel + Thm 6.4** (`prolateDefect_le_fact64`). |
 
 The references below come from the `**Réf.**` docstrings of
-[`RiemannHypothesis/Axioms.lean`](RiemannHypothesis/Axioms.lean) (the file that
+[`RiemannHypothesis/Axioms.lean`](../RiemannHypothesis/Axioms.lean) (the file that
 centralises the 121 axioms). Each entry gives the statement targeted by the axiom
 (`**Trad.**`) and the **source of the theorem it retains**, with a hyperlink when the
 source is online.
@@ -128,7 +128,7 @@ source is online.
 ## Notes
 
 - **Provenance.** The 26 axioms are all declared in the centralised file
-  [`RiemannHypothesis/Axioms.lean`](RiemannHypothesis/Axioms.lean). The `**Réf.**` /
+  [`RiemannHypothesis/Axioms.lean`](../RiemannHypothesis/Axioms.lean). The `**Réf.**` /
   `**Trad.**` docstrings carry the same information, enriched with the `**Simpl.**` part
   (simplifications of hypotheses).
 - **Thematic distribution**: Theorem 6.4 → 4 axioms ; Stage 4 E3 → 12 ; e_2b → 5 ;

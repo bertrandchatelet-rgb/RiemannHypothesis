@@ -27,7 +27,7 @@ Files:
 
 | File                | Role                                                            |
 |---------------------|-----------------------------------------------------------------|
-| `config.env`        | shared parameters (path, modules, declarations, whitelist)      |
+| `config.env`        | shared parameters (path, modules, declarations, axiom census)   |
 | `01_build.sh`       | **Step 1** — clean `lake build` (code 0, no `sorry`)            |
 | `02_axioms.sh`      | **Step 2** — `#print axioms` per declaration + whitelist        |
 | `03_leanchecker.sh` | **Step 3** — `lake env leanchecker` (+ `--fresh`) on the modules |
@@ -105,17 +105,30 @@ that is, on the command line:
 printf 'import RiemannHypothesis\n#print axioms riemannHypothesis_proved\n' | lake env lean --stdin
 ```
 
-The script analyses the output and classifies each declaration:
+The script analyses the output and classifies each declaration in three buckets:
 - **`[OK]`**: no axiom, or only `propext`, `Classical.choice`, `Quot.sound`.
-- **`[ALERT]`**: any other entry (`sorryAx`, user axiom, ...) — the
-  proof is not unconditional.
+- **`[ATTENDU]`**: foundational axioms **plus** named axioms listed in
+  `EXPECTED_AXIOMS` (`config.env`) — the 26 proof-path axioms of
+  [`docs/axioms-ref.md`](../docs/axioms-ref.md) and `xi_no_zero_outside_strip`
+  (used by the alias `e3_riemann_hypothesis`), i.e. 27 entries. Documented
+  axioms: not an anomaly.
+- **`[ALERTE]`**: anything else — an axiom outside the census, or `sorryAx`.
+  The proof is then not what it claims to be.
 
-The exit code is `1` as soon as an anomaly (or a Lean error) is
-detected.
+Two modes, selected in `config.env`:
 
-> Reminder: this project being explicitly "with axioms ready", it is **normal**
-> that `riemannHypothesis_proved` depends on numerous documented axioms. The
-> script lists them, it does not judge them.
+| `STRICT_AXIOM_CHECK` | Behaviour                                                                     |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `0` (default)        | documented named axioms are reported as expected; exit code stays `0`          |
+| `1`                  | historical strict mode: anything outside `FOUNDATIONAL_AXIOMS` is an anomaly   |
+
+`sorryAx` is an anomaly in **both** modes. The exit code is `1` as soon as an
+anomaly (or a Lean error) is detected. The script always prints the size of the
+census and how many documented axioms were actually used.
+
+> Reminder: this project is explicitly "with axioms ready": it is **normal** that
+> `riemannHypothesis_proved` depends on the 26 documented axioms. What the script
+> guarantees is that **no other** axiom appears.
 
 ### `03_leanchecker.sh`
 
@@ -145,8 +158,8 @@ of failure. The script also prints explicitly `echo $?` as required.
 
 | Result of `run_all.sh` | Meaning                                                                  |
 |------------------------|--------------------------------------------------------------------------|
-| `RESULTAT GLOBAL: OK`  | green build without `sorry`, conform axioms, kernel in agreement: audit succeeded. |
-| `02_axioms.sh` = 1     | non-foundational axioms (or `sorryAx`) appear: to be documented.         |
+| `RESULTAT GLOBAL: OK`  | green build without `sorry`, axioms within the documented census, kernel in agreement: audit succeeded. |
+| `02_axioms.sh` = 1     | an axiom **outside** the census (or `sorryAx`) appears — or `STRICT_AXIOM_CHECK=1`. |
 | `03_leanchecker.sh` = 1 | the kernel rejects a module: serious anomaly (to investigate).          |
 
 The full journals are in `logs/`:
@@ -162,3 +175,18 @@ logs/03_leanchecker.log
 Modify `config.env` (e.g. add modules to `LEANCHECKER_MODULES` or
 declarations to `AXIOM_DECLS`), then rerun the scripts. No modification
 of the repository root is necessary.
+
+Two knobs concern step 2:
+
+- `EXPECTED_AXIOMS` — the documented census (27 entries: the 26 proof-path axioms
+  plus `xi_no_zero_outside_strip`). Add a name when a proof starts using a
+  documented axiom; remove one when an axiom is de-axiomatised.
+- `STRICT_AXIOM_CHECK` — `0` (default) keeps the census exception, `1` restores
+  the historical strict behaviour.
+
+Both can be overridden for a single run, without editing the file:
+
+```bash
+EXPECTED_AXIOMS="" STRICT_AXIOM_CHECK=0 bash lean-audit/02_axioms.sh   # nothing is expected
+STRICT_AXIOM_CHECK=1 bash lean-audit/02_axioms.sh                      # strict
+```

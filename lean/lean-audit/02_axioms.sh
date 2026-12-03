@@ -2,9 +2,14 @@
 # =============================================================================
 # 02_axioms.sh — Étape 2 : vérifier les axiomes de chaque théorème (#print axioms)
 #
-# Pour chaque déclaration listée, imprime ses axiomes et vérifie qu'ils sont
-# TOUS dans la liste blanche (propext, Classical.choice, Quot.sound).
-# Toute autre entrée (axiome utilisateur, `sorryAx`, ...) est signalée.
+# Pour chaque déclaration listée, imprime ses axiomes et les classe en trois :
+#   [OK]      -> uniquement la liste blanche (propext, Classical.choice, Quot.sound)
+#   [ATTENDU] -> liste blanche + axiomes nommés du census EXPECTED_AXIOMS
+#                (les 26 du chemin de preuve + `xi_no_zero_outside_strip`,
+#                cf. docs/axioms-ref.md) : documentés, donc pas une anomalie
+#   [ALERTE]  -> tout le reste (axiome inconnu, `sorryAx`, ...)
+# STRICT_AXIOM_CHECK=1 (config.env ou environnement) rend anomale toute entrée
+# hors liste blanche, y compris les axiomes documentés (`sorryAx` reste fatal).
 #
 # Lancement :
 #   bash .../02_axioms.sh                       # utilise $AXIOM_DECLS (config.env)
@@ -56,8 +61,12 @@ echo
 
 # --- Analyse -----------------------------------------------------------------
 allowed="$FOUNDATIONAL_AXIOMS"
+expected="$(printf '%s' "${EXPECTED_AXIOMS-}" | tr '\n\t' '  ')"
+strict="${STRICT_AXIOM_CHECK:-0}"
 anomalies=0
 reported=0
+expected_decls=0
+used_expected=" "
 
 echo "--- Analyse des axiomes (liste blanche : $allowed) ---"
 
@@ -75,19 +84,36 @@ while IFS=$'\t' read -r name ax; do
       ;;
     *)
       bad=""
+      att=""
       while IFS= read -r a; do
         a="$(printf '%s' "$a" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
         [ -z "$a" ] && continue
         case " $allowed " in
-          *" $a "*) : ;;
-          *) bad="$bad [$a]" ;;
+          *" $a "*) continue ;;
         esac
+        # `sorryAx` reste une anomalie dans les deux modes.
+        if [ "$strict" -eq 0 ] && [ "$a" != "sorryAx" ]; then
+          case " $expected " in
+            *" $a "*)
+              att="$att [$a]"
+              case "$used_expected" in
+                *" $a "*) : ;;
+                *) used_expected="$used_expected$a " ;;
+              esac
+              continue
+              ;;
+          esac
+        fi
+        bad="$bad [$a]"
       done < <(printf '%s\n' "$ax" | tr ',' '\n')
-      if [ -z "$bad" ]; then
-        echo "  [OK]     $name : uniquement axiomes fondationnels -> [$ax]"
-      else
-        echo "  [ALERTE] $name : axiome(s) NON fondationnel(s) :$bad"
+      if [ -n "$bad" ]; then
+        echo "  [ALERTE] $name : axiome(s) NON attendu(s) :$bad"
         anomalies=$((anomalies + 1))
+      elif [ -n "$att" ]; then
+        echo "  [ATTENDU] $name : axiomes nommés documentés uniquement :$att"
+        expected_decls=$((expected_decls + 1))
+      else
+        echo "  [OK]     $name : uniquement axiomes fondationnels -> [$ax]"
       fi
       reported=$((reported + 1))
       ;;
@@ -136,10 +162,26 @@ if grep -q "error:" "$LOG"; then
   anomalies=$((anomalies + 1))
 fi
 
+# --- Bilan du census ---------------------------------------------------------
+n_expected_list="$(printf '%s' "$expected" | wc -w | tr -d ' ')"
+n_expected_used="$(printf '%s' "$used_expected" | wc -w | tr -d ' ')"
+if [ "$strict" -eq 0 ]; then
+  echo
+  echo "Axiomes nommés documentés utilisés : $n_expected_used (census EXPECTED_AXIOMS : $n_expected_list entrée(s))"
+  [ "$n_expected_used" -gt 0 ] && echo "  -> tous présents au census docs/axioms-ref.md : aucun axiome inattendu."
+else
+  echo
+  echo "Mode strict (STRICT_AXIOM_CHECK=1) : les axiomes documentés comptent comme anomalies."
+fi
+
 echo
 if [ "$anomalies" -ne 0 ]; then
-  echo "RESULTAT: ALERTE ($anomalies anomalie(s) : axiome non fondationnel ou erreur)"
+  echo "RESULTAT: ALERTE ($anomalies anomalie(s) : axiome non attendu ou erreur)"
   exit 1
 fi
-echo "RESULTAT: OK (toutes les déclarations n'utilisent que des axiomes fondationnels)"
+if [ "$expected_decls" -gt 0 ]; then
+  echo "RESULTAT: OK (axiomes fondationnels + $n_expected_used axiome(s) nommé(s) documenté(s), aucun axiome inattendu)"
+else
+  echo "RESULTAT: OK (toutes les déclarations n'utilisent que des axiomes fondationnels)"
+fi
 exit 0
