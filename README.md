@@ -5,9 +5,9 @@
 Riemann Hypothesis: a conditional reduction to the real-zeros theorem*
 **Repository:** <https://github.com/bertrandchatelet-rgb/RiemannHypothesis> — the home of these
 materials; clone this one (≈5 MB).
-**Mirror:** <https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis> — the exact
-location cited verbatim by Appendix D of the article, kept byte-identical by
-[`scripts/publish.sh`](scripts/publish.sh).
+**Appendix D link:** <https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis> —
+the location cited verbatim by the article; it now holds a three-line redirect here, refreshed
+by [`scripts/publish.sh`](scripts/publish.sh).
 **Licence:** MIT — see [`LICENSE`](LICENSE).
 **Status:** build green · **`0` `sorry`** · `riemannHypothesis_proved` depends on **26 named
 axioms + Lean's 3 base axioms** (`propext`, `Classical.choice`, `Quot.sound`) — no `sorryAx`
@@ -159,7 +159,7 @@ RiemanHypothesis-repo/
 ├── results/README.md             ← why no computed data is versioned + Appendix B transcript
 ├── scripts/
 │   ├── README.md                 ← what these scripts are, and what is deliberately not here
-│   ├── publish.sh                ← publishes to the standalone repo and the ia/<subdir> mirror
+│   ├── publish.sh                ← pushes here and refreshes the ia/<subdir> redirect
 │   ├── lean_verifier.py          ← self-contained `#check @` + `#print axioms` probe
 │   ├── verify_theorem.py         ← CLI: build + verify any theorem, path-independent
 │   └── numeric/                  ← the 11 numerical cross-checks of the article (App. C)
@@ -188,11 +188,9 @@ article ↔ module correspondence is in `lean/docs/correspondence.md`.
 git clone https://github.com/bertrandchatelet-rgb/RiemannHypothesis.git
 cd RiemannHypothesis             # from here on, this directory is the repository root
 
-#    Arriving through the Appendix D link instead? The same tree is mirrored in the `ia`
-#    repository, which also hosts three unrelated projects (a plain clone of it is ≈68 MB);
-#    take only this subdirectory (≈5 MB in total):
-#    git clone --depth 1 --filter=blob:none --sparse https://github.com/bertrandchatelet-rgb/ia.git
-#    cd ia && git sparse-checkout set RiemanHypothesis && cd RiemanHypothesis
+#    Arriving through the Appendix D link instead? That directory is only a redirect: it
+#    points here, and the materials are no longer duplicated there (`ia` also hosts three
+#    unrelated projects, a plain clone of it is ≈68 MB).
 
 # 1. Build the Lean project (requires elan/lake; the toolchain is pinned)
 cd lean && lake build && cd ..
@@ -277,13 +275,12 @@ none of them.
   directory. In this repository they are under `scripts/numeric/`, byte-identical copies
   (SHA-256 prefixes listed in [`scripts/numeric/README.md`](scripts/numeric/README.md)).
 - The article (Appendix D) points to `https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis`.
-  That directory of the public repository `bertrandchatelet-rgb/ia` is the **mirror** of this
-  repository: the link is live and matches the article verbatim, and its tree is byte-identical
-  to the root of `bertrandchatelet-rgb/RiemannHypothesis` (where these materials actually live).
-  `scripts/publish.sh` updates both in one run and fails if the two trees ever differ, so the
-  cited URL cannot silently rot. `ia` also hosts three unrelated projects, which is why the
-  standalone repository exists: a reader who only cares about the Riemann Hypothesis does not
-  have to download them.
+  That directory now holds a single three-line `README.md` redirecting here: the cited link keeps
+  resolving, but the materials are not duplicated. `scripts/publish.sh` pushes this repository and
+  refreshes that redirect in one run, then fails unless the redirect is the only file left in the
+  directory — so the cited URL cannot drift. `ia` also hosts three unrelated projects, which is
+  exactly why these materials moved to their own repository: a reader who only cares about the
+  Riemann Hypothesis no longer downloads them (≈5 MB here, ≈68 MB there).
 - The tree was synced from the work directory on 2026-12-03 with build artefacts, logs,
   backups (`*.bak-*`) and virtualenvs excluded; see [`.gitignore`](.gitignore).
 

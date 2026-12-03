@@ -82,33 +82,34 @@ pointe pas sur un projet Lean.
 
 ## 2. Publication
 
-Les matériaux sont publiés à **deux endroits**, avec un seul contenu :
+Les matériaux sont publiés à **deux endroits**, sans duplication :
 
 | Destination | Rôle |
 | --- | --- |
 | [`bertrandchatelet-rgb/RiemannHypothesis`](https://github.com/bertrandchatelet-rgb/RiemannHypothesis) | maison principale : le projet occupe la racine, un `git clone` de ≈5 Mo suffit |
-| `RiemanHypothesis/` de [`bertrandchatelet-rgb/ia`](https://github.com/bertrandchatelet-rgb/ia) | miroir : c'est l'URL citée verbatim par l'annexe D de l'article |
+| `RiemanHypothesis/` de [`bertrandchatelet-rgb/ia`](https://github.com/bertrandchatelet-rgb/ia) | renvoi de trois lignes vers le dépôt ci-dessus — c'est l'URL citée verbatim par l'annexe D de l'article |
 
-`ia` héberge aussi trois projets sans rapport (cancer du colon, etc.) : d'où le dépôt dédié,
-pour qu'un lecteur intéressé par la seule conjecture n'ait pas à les télécharger. Le miroir
-reste nécessaire parce que l'annexe D du PDF cite son URL exacte — il ne peut pas être
-supprimé sans publier une nouvelle version de l'article.
+`ia` héberge aussi trois projets sans rapport (cancer du colon, etc.) et pèse ≈68 Mo : d'où le
+dépôt dédié. Le renvoi reste nécessaire parce que l'annexe D du PDF cite l'URL exacte de ce
+sous-dossier ; il ne peut disparaître sans rééditer l'article, mais il ne contient plus aucun
+matériau.
 
 ```bash
-scripts/publish.sh            # pousse aux deux endroits et vérifie qu'ils coïncident
-scripts/publish.sh -n         # simulation : commit local + deux `git push --dry-run`
-scripts/publish.sh -p none    # miroir seulement (si le dépôt projet est indisponible)
+scripts/publish.sh            # pousse aux deux endroits
+scripts/publish.sh -n         # simulation : deux `git push --dry-run`
+scripts/publish.sh -p none    # renvoi seulement
+scripts/publish.sh -r none    # dépôt projet seulement
 scripts/publish.sh -h         # options (-p, -r, -b, -s, -m, -d, -x…)
 ```
 
 Le script refuse de travailler si l'arbre local est sale (on publie un commit, pas un état de
-travail). Il pousse ensuite l'historique local tel quel vers le dépôt projet — rien à exporter,
-le contenu y est identique par construction — puis exporte **uniquement les fichiers suivis**
-via `git archive HEAD` (donc jamais `.lake/`, `__pycache__/` ni `*.olean`, avec contrôle
-explicite) dans le sous-dossier du miroir, y commite dans un clone de travail jetable
-(`${TMPDIR:-/tmp}/rieman-publish`, réutilisé et remis à niveau), pousse, vérifie que chaque
-référence distante pointe sur le commit envoyé, et **compare les deux arbres** : si le miroir
-et le dépôt projet divergent, la commande échoue au lieu de laisser passer la divergence.
+travail). Il pousse l'historique local tel quel vers le dépôt projet — rien à exporter, le
+contenu y est identique par construction — puis, dans un clone de travail jetable
+(`${TMPDIR:-/tmp}/rieman-publish`, réutilisé et remis à niveau), supprime les matériaux de
+`RiemanHypothesis/`, réécrit le renvoi (texte fixe : deux exécutions successives produisent
+exactement le même fichier, donc aucun commit inutile), vérifie qu'il ne reste **que** ce
+fichier dans le sous-dossier, pousse, et contrôle que la référence distante pointe bien sur le
+commit envoyé.
 
 ## 3. Contrôles numériques
 
