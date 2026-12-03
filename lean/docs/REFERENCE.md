@@ -101,7 +101,12 @@ lean/
 > entry point and its transitive imports) : `H4_*.lean`, `MN_*.lean`, `MN_L12_fini.lean`,
 > `Cible.lean`, `CauchyFini.lean`, `OlverJ3_LQ2.lean`, `BMoins_identite.lean`,
 > `C3_16t_F1_troncon.lean`, `TransferProof.lean`, `XiDiagnostic.lean`,
-> `SoninL2.lean` (Sonin space as a closed subspace of L²), `AppendixG_Finite.lean`
+> `SoninL2.lean` (the Sonin bricks on L²(ℝ,ℂ): the indicator operator `indicatorLp`
+> with its operator-norm bound and idempotence, the Plancherel transform `fourierCLM`,
+> the Sonin space `soninSpace λ` as a closed kernel, the Sonin projector
+> `soninProjection λ` with its projection and positivity properties, and the formal part
+> of Theorem 7.1, `⟪T (S (T* f)), f⟫ = ‖S (T* f)‖² ≥ 0`; 0 `sorry`, 0 axiom),
+> `AppendixG_Finite.lean`
 > (annexe G finite step), `AppendixG_Det.lean` (Lemme E.3.4 : `det(D′ − s) = −s·P(s)`,
 > `det_add_vecMulVec` + `det_Dp_sub_smul_eq`; 0 `sorry`, 0 axiom),
 > `AppendixG_Sampling.lean` (E.3.7/E.3.8, noyau algébrique : `partialFractions`,
