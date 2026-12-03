@@ -3,6 +3,8 @@
 **Author:** Bertrand Chatelet
 **Article:** [`proof_en_article.pdf`](proof_en_article.pdf) — *The Connes approach to the
 Riemann Hypothesis: a conditional reduction to the real-zeros theorem*
+**Published:** <https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis> — the
+canonical location of these materials, cited verbatim in Appendix D of the article.
 **Status:** build green · **`0` `sorry`** · `riemannHypothesis_proved` depends on **26 named
 axioms + Lean's 3 base axioms** (`propext`, `Classical.choice`, `Quot.sound`) — no `sorryAx`
 anywhere in the project.
@@ -176,6 +178,10 @@ article ↔ module correspondence is in `lean/docs/correspondence.md`.
 ## 5. Quick start
 
 ```bash
+# 0. Get the sources (published as a subdirectory of the `ia` repository)
+git clone https://github.com/bertrandchatelet-rgb/ia.git
+cd ia/RiemanHypothesis           # from here on, this directory is the repository root
+
 # 1. Build the Lean project (requires elan/lake; the toolchain is pinned)
 cd lean && lake build && cd ..
 
@@ -258,10 +264,10 @@ none of them.
 - The article (Appendix C) refers to its scripts as living in `connes/`, the author's working
   directory. In this repository they are under `scripts/numeric/`, byte-identical copies
   (SHA-256 prefixes listed in [`scripts/numeric/README.md`](scripts/numeric/README.md)).
-- The article (Appendix D) points to a public location for the materials; the URL recorded
-  there is `https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis`. This
-  repository is the standalone version of the same materials, with `lean/` at the root; update
-  that line of the article when the final URL is known.
+- The article (Appendix D) points to `https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis`,
+  and that is where these materials now live: the directory `RiemanHypothesis/` of the public
+  repository `bertrandchatelet-rgb/ia`. The link is live and matches the article verbatim; the
+  standalone working copy keeps `lean/` at its root, exactly as published.
 - The tree was synced from the work directory on 2026-12-03 with build artefacts, logs,
   backups (`*.bak-*`) and virtualenvs excluded; see [`.gitignore`](.gitignore).
 
