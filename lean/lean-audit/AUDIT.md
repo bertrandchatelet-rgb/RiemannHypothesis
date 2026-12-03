@@ -76,7 +76,7 @@ bash .../03_leanchecker.sh RiemannHypothesis.Hurwitz
 Runs:
 
 ```bash
-cd /home/maths/rieman/lean && lake build
+cd lean && lake build   # depuis la racine du dépôt
 ```
 
 The full output of `lake build` goes into `logs/01_build.log`; the console
@@ -161,4 +161,4 @@ logs/03_leanchecker.log
 
 Modify `config.env` (e.g. add modules to `LEANCHECKER_MODULES` or
 declarations to `AXIOM_DECLS`), then rerun the scripts. No modification
-of the repository `/home/maths/rieman` is necessary.
+of the repository root is necessary.

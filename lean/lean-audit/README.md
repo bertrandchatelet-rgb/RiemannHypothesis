@@ -161,4 +161,4 @@ logs/03_leanchecker.log
 
 Modify `config.env` (e.g. add modules to `LEANCHECKER_MODULES` or
 declarations to `AXIOM_DECLS`), then rerun the scripts. No modification
-of the repository `/home/maths/rieman` is necessary.
+of the repository root is necessary.

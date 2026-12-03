@@ -4,7 +4,7 @@
 # dans les sources .lean du projet. Informatif : ne modifie rien.
 #
 # Lancement :
-#   bash /home/ber/.cline/data/workspaces/chat/lean_audit_rieman/04_sorry_scan.sh
+#   bash lean-audit/04_sorry_scan.sh   # depuis la racine du dépôt
 #
 # Sortie : logs/04_sorry_scan.log  —  code de sortie toujours 0 (informatif).
 # =============================================================================

@@ -5,7 +5,7 @@
 # Chaque étape écrit son propre journal dans logs/.
 #
 # Lancement :
-#   bash /home/maths/rieman/lean/lean-audit/run_all.sh
+#   bash lean-audit/run_all.sh         # depuis la racine du dépôt
 # =============================================================================
 set -uo pipefail
 

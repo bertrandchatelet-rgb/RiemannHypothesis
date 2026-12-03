@@ -7,7 +7,7 @@
 #   - vérifie l'absence de l'avertissement `declaration uses 'sorry'`
 #
 # Lancement (depuis n'importe où) :
-#   bash /home/ber/.cline/data/workspaces/chat/lean_audit_rieman/01_build.sh
+#   bash lean-audit/01_build.sh        # depuis la racine du dépôt
 #
 # Sortie : logs/01_build.log   —   code de sortie 0 = OK, 1 = échec.
 # =============================================================================

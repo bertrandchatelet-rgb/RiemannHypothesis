@@ -68,7 +68,10 @@ reports `VALID` iff the probe compiles and does not depend on `sorryAx`.
 
 | File | Content |
 | --- | --- |
-| [`docs/REFERENCE.md`](docs/REFERENCE.md) | Full technical reference: project structure, per-file status tables, axiom census (§3), file ↔ article correspondence (§5), verification detail (§6). |
+| [`docs/REFERENCE.md`](docs/REFERENCE.md) | Technical reference: project structure, per-file status tables, and short stubs linking to the three detailed files below. |
+| [`docs/axioms-full.md`](docs/axioms-full.md) | Full axiom census (§3): transitive `#print axioms` closure, per-axiom references, `opaque`-object ledger, `WeilData` contract. |
+| [`docs/correspondence.md`](docs/correspondence.md) | File ↔ article correspondence table (§5). |
+| [`docs/verification.md`](docs/verification.md) | Verification tooling and the verified axiomatic state (§6). |
 | [`docs/axioms-ref.md`](docs/axioms-ref.md) | The 26 proof-path axioms: `#print axioms` trace, canonical references, and why each is irreducible. |
 | [`lean-audit/`](lean-audit/) | Independent audit tooling (`lake build`, `#print axioms`, `sorry` scan) and a Zulip help-wanted draft. |
 
