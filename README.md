@@ -150,6 +150,9 @@ path; the numerical tables of Appendix B are diagnostic, not inputs; and a numbe
 historical/experimental modules (`H4_*`, `MN_*`, `C3_16t_F1_troncon.lean`, `TransferProof.lean`,
 …) are **not** imported by the entry point, hence not built by the default target.
 
+A full account of why the 26 premises are not yet formalized — and why this is a library gap,
+not a limitation of Lean — is in [`lean/why-conditional.md`](lean/why-conditional.md).
+
 ---
 
 ## 4. Layout
