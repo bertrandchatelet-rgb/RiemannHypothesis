@@ -5,6 +5,7 @@
 Riemann Hypothesis: a conditional reduction to the real-zeros theorem*
 **Published:** <https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis> — the
 canonical location of these materials, cited verbatim in Appendix D of the article.
+**Licence:** MIT — see [`LICENSE`](LICENSE).
 **Status:** build green · **`0` `sorry`** · `riemannHypothesis_proved` depends on **26 named
 axioms + Lean's 3 base axioms** (`propext`, `Classical.choice`, `Quot.sound`) — no `sorryAx`
 anywhere in the project.
@@ -150,10 +151,12 @@ historical/experimental modules (`H4_*`, `MN_*`, `C3_16t_F1_troncon.lean`, `Tran
 ```
 RiemanHypothesis-repo/
 ├── README.md                     ← this file
+├── LICENSE                       ← MIT
 ├── proof_en_article.pdf          ← the article (appendices A–O)
 ├── results/README.md             ← why no computed data is versioned + Appendix B transcript
 ├── scripts/
 │   ├── README.md                 ← what these scripts are, and what is deliberately not here
+│   ├── publish.sh                ← exports the tracked tree into ia/RiemanHypothesis and pushes
 │   ├── lean_verifier.py          ← self-contained `#check @` + `#print axioms` probe
 │   ├── verify_theorem.py         ← CLI: build + verify any theorem, path-independent
 │   └── numeric/                  ← the 11 numerical cross-checks of the article (App. C)
@@ -178,9 +181,15 @@ article ↔ module correspondence is in `lean/docs/correspondence.md`.
 ## 5. Quick start
 
 ```bash
-# 0. Get the sources (published as a subdirectory of the `ia` repository)
+# 0. Get the sources. The materials live in the `RiemanHypothesis/` subdirectory of the `ia`
+#    repository; the /tree/main/RiemanHypothesis page cited in Appendix D is the web view, not
+#    a git URL — `git clone` takes the repository URL, the subdirectory is a plain path.
 git clone https://github.com/bertrandchatelet-rgb/ia.git
 cd ia/RiemanHypothesis           # from here on, this directory is the repository root
+
+#    lighter alternative, if this subdirectory is all you want (≈5 MB instead of ≈68 MB):
+#    git clone --depth 1 --filter=blob:none --sparse https://github.com/bertrandchatelet-rgb/ia.git
+#    cd ia && git sparse-checkout set RiemanHypothesis && cd RiemanHypothesis
 
 # 1. Build the Lean project (requires elan/lake; the toolchain is pinned)
 cd lean && lake build && cd ..
@@ -271,7 +280,14 @@ none of them.
 - The tree was synced from the work directory on 2026-12-03 with build artefacts, logs,
   backups (`*.bak-*`) and virtualenvs excluded; see [`.gitignore`](.gitignore).
 
-## 9. Citation and licence
+## 9. Licence and citation
+
+The repository is released under the **MIT licence** — see [`LICENSE`](LICENSE). It covers the
+Lean development (`lean/`), the tooling (`scripts/`), the article (`proof_en_article.pdf`) and
+the accompanying notes. If you would rather license the article under Creative Commons
+Attribution 4.0 (the usual choice for a mathematical write-up, and compatible with the MIT
+terms used here for code), replace the licence line of the README and add the CC-BY-4.0 text
+alongside `LICENSE`; nothing in the sources has to change.
 
 If you use this material, please cite the article:
 
@@ -282,8 +298,3 @@ a conditional reduction to the real-zeros theorem, 2026.
 
 and the two papers it builds on: A. Connes, arXiv:2602.04022, and A. Connes & W. D. van
 Suijlekom, Comm. Math. Phys. 406:312 (2025).
-
-**No licence file is provided yet.** Until one is added, default copyright applies (all rights
-reserved), which is rarely what one wants for a mathematical repository. A common split is
-MIT for the code (`lean/`, `scripts/`) and CC-BY-4.0 for the article — add `LICENSE` and
-`LICENSE-article` (or a single `LICENSE` covering both) before making the repository public.

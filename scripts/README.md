@@ -12,13 +12,17 @@ dépendances.
 Aucun script de ce dossier n'est une entrée de la preuve : la preuve est le projet Lean
 de [`../lean/`](../lean/). Les scripts servent à **auditer** le résultat, pas à le produire.
 
+S'y ajoute `publish.sh` (Bash), qui n'a rien à voir avec la preuve : c'est l'outil de
+**publication** du dépôt (§2).
+
 ## 1. Vérification Lean
 
 ### `lean_verifier.py` — bibliothèque autonome
 
 Une centaine de lignes, sans dépendance hors bibliothèque standard. Elle expose
-`verify_lean_theorem(...)`, qui écrit une sonde temporaire `.verify_probe.lean` dans le
-projet,
+`verify_lean_theorem(...)`, qui écrit une sonde temporaire **unique**
+(`.verify_probe_*.lean`, via `tempfile.mkstemp`, pour que deux vérifications concurrentes ne
+se marchent pas dessus) dans le projet,
 
 ```lean
 import <module>
@@ -76,12 +80,32 @@ pointe pas sur un projet Lean.
 > `sorry`-scan sur tous les fichiers, `leanchecker` indépendant), utiliser plutôt
 > [`../lean/lean-audit/run_all.sh`](../lean/lean-audit/run_all.sh).
 
-## 2. Contrôles numériques
+## 2. Publication
+
+Ce dépôt de travail a son propre historique, sans rapport avec celui du dépôt public qui
+l'héberge : les matériaux sont publiés dans le **sous-dossier** `RiemanHypothesis/` de
+[`bertrandchatelet-rgb/ia`](https://github.com/bertrandchatelet-rgb/ia), c'est-à-dire l'URL
+citée par l'annexe D de l'article. Pousser `main` d'ici vers `ia` serait donc rejeté
+(historiques non liés) — d'où le script :
+
+```bash
+scripts/publish.sh            # exporte HEAD, commite et pousse dans ia/RiemanHypothesis
+scripts/publish.sh -n         # simulation : commit local + `git push --dry-run`
+scripts/publish.sh -h         # options (-r remote, -b branche, -s sous-dossier, -m message…)
+```
+
+Il refuse de travailler si l'arbre local est sale (on publie un commit, pas un état de
+travail), exporte **uniquement les fichiers suivis** via `git archive HEAD` — donc jamais
+`.lake/`, `__pycache__/` ni `*.olean`, avec un contrôle explicite — commite dans un clone de
+travail jetable (`${TMPDIR:-/tmp}/rieman-publish`, réutilisé et remis à niveau), pousse, puis
+**vérifie** que la référence distante pointe bien sur le commit envoyé.
+
+## 3. Contrôles numériques
 
 Voir [`numeric/README.md`](numeric/README.md). Ces scripts reproduisent les marges
 numériques de l'article ; ils sont **documentaires** et ne sont **pas** des preuves.
 
-## 3. Ce qui n'est délibérément pas ici
+## 4. Ce qui n'est délibérément pas ici
 
 | Écarté | Pourquoi |
 | --- | --- |
