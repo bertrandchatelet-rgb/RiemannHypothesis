@@ -39,6 +39,7 @@ anywhere in the project.
 
 | Path | Content |
 | --- | --- |
+| [`TRUST.md`](TRUST.md) | The trust surface in one page: what is claimed, the two-command verification, the `#print axioms` trace, and the 26 axioms with their references and article sections. |
 | [`proof_en_article.pdf`](proof_en_article.pdf) | The article: the mathematical write-up, the analytic proofs of the “remaining steps”, and appendices A–O (Lean status, numerical results, scripts, correspondence). |
 | [`lean/`](lean/) | The Lean 4 project: **93 modules**, ≈ 20 100 lines, pinned toolchain and mathlib revision. Entry point `lean/RiemannHypothesis.lean`. |
 | [`lean/docs/`](lean/docs/) | Technical reference, axiom census, article ↔ file correspondence, verification notes. |
@@ -154,6 +155,7 @@ historical/experimental modules (`H4_*`, `MN_*`, `C3_16t_F1_troncon.lean`, `Tran
 ```
 RiemanHypothesis-repo/
 ├── README.md                     ← this file
+├── TRUST.md                      ← trust surface: claim, verification, the 26 axioms
 ├── LICENSE                       ← MIT
 ├── proof_en_article.pdf          ← the article (appendices A–O)
 ├── results/README.md             ← why no computed data is versioned + Appendix B transcript
