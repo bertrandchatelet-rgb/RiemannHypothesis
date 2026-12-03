@@ -1,31 +1,41 @@
 #!/usr/bin/env bash
-# publish.sh — publie l'arbre versionné de ce dépôt dans `RiemanHypothesis/` du dépôt
-# public `bertrandchatelet-rgb/ia`, puis commite et pousse.
+# publish.sh — publie cette révision aux deux endroits où les matériaux doivent être :
 #
-# Pourquoi un script : ce dépôt de travail a son propre historique, sans rapport avec celui
-# de `ia`. Pousser `main` tel quel écraserait (ou serait rejeté par) `ia`. On exporte donc
-# exactement les fichiers *suivis* — `git archive HEAD`, aucun artefact de build — dans le
-# sous-dossier cible d'un clone de travail jetable, on y commite, et on pousse ce commit.
+#   1. le dépôt dédié `bertrandchatelet-rgb/RiemannHypothesis` — maison principale, où le
+#      projet occupe la racine (un lecteur intéressé par la conjecture ne télécharge que lui :
+#      ~5 Mo au lieu des ~68 Mo de `ia` avec ses trois autres sous-projets) ;
+#   2. le sous-dossier `RiemanHypothesis/` du dépôt `bertrandchatelet-rgb/ia` — l'URL citée
+#      verbatim par l'annexe D de l'article, donc conservée comme miroir.
+#
+# Pourquoi un script pour (2) : ce dépôt de travail a son propre historique, sans rapport avec
+# celui de `ia`. Pousser `main` tel quel écraserait (ou serait rejeté par) `ia`. On exporte
+# donc exactement les fichiers *suivis* — `git archive HEAD`, aucun artefact de build — dans
+# le sous-dossier cible d'un clone de travail jetable, on y commite, et on pousse ce commit.
+# (1) est un simple `git push` de l'historique local : rien à exporter, le contenu est
+# identique par construction, et le script vérifie ensuite que les deux arbres coïncident.
 #
 # Usage :
-#   scripts/publish.sh                  # publie la révision courante (commit + push)
-#   scripts/publish.sh -n               # simulation : commit local + `push --dry-run`
-#   scripts/publish.sh -m "message"     # message de commit personnalisé
+#   scripts/publish.sh                  # publie aux deux endroits
+#   scripts/publish.sh -n               # simulation : commit local + deux `push --dry-run`
+#   scripts/publish.sh -m "message"     # message de commit du miroir personnalisé
 #   scripts/publish.sh -r URL -b BR -d DIR
 #
 # Options :
-#   -r URL   dépôt distant       (défaut : git@github.com:bertrandchatelet-rgb/ia.git)
-#   -b BR    branche distante    (défaut : main)
-#   -s SUB   sous-dossier cible  (défaut : RiemanHypothesis)
+#   -p URL   dépôt projet        (défaut : git@github.com:bertrandchatelet-rgb/RiemannHypothesis.git ;
+#                                 `-p none` pour ne publier que le miroir)
+#   -r URL   dépôt miroir        (défaut : git@github.com:bertrandchatelet-rgb/ia.git)
+#   -b BR    branche distante    (défaut : main ; vaut pour les deux dépôts)
+#   -s SUB   sous-dossier miroir (défaut : RiemanHypothesis)
 #   -d DIR   clone de travail    (défaut : ${TMPDIR:-/tmp}/rieman-publish)
 #   -m MSG   message de commit   (défaut : dérivé du HEAD local)
-#   -n       simulation          (aucun octet n'est envoyé au distant)
+#   -n       simulation          (aucun octet n'est envoyé aux distants)
 #   -x       supprime le clone de travail en cas de succès
 #   -h       cette aide
 #
 # Codes de sortie : 0 = publié (ou rien à publier) ; 1 = erreur ; 2 = arbre local modifié.
 set -euo pipefail
 
+PROJECT="git@github.com:bertrandchatelet-rgb/RiemannHypothesis.git"
 REMOTE="git@github.com:bertrandchatelet-rgb/ia.git"
 BRANCH="main"
 SUBDIR="RiemanHypothesis"
@@ -37,10 +47,24 @@ CLEAN=0
 die() { local msg="$1" code="${2:-1}"; printf 'publish.sh: %s\n' "$msg" >&2; exit "$code"; }
 info() { printf '%s\n' "$*"; }
 
+# Vérifie que le miroir et le dépôt projet portent exactement le même arbre. C'est
+# l'invariant de l'architecture : deux URL, un seul contenu.
+assert_same_tree() {
+    local ref="$1" mirror_tree project_tree
+    mirror_tree="$(git -C "$WORK" rev-parse "${ref}:${SUBDIR}")" \
+        || die "arbre du miroir illisible (${ref}:${SUBDIR})"
+    project_tree="$(git -C "$ROOT" rev-parse 'HEAD^{tree}')" \
+        || die "arbre local illisible"
+    [ "$mirror_tree" = "$project_tree" ] \
+        || die "divergence : miroir ${mirror_tree} ≠ projet ${project_tree}"
+    info "→ cohérence : arbre identique dans les deux dépôts (${mirror_tree:0:12})"
+}
+
 usage() { awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print; next} NR>1 {exit}' "$0"; exit 0; }
 
-while getopts ':r:b:s:d:m:nxh' opt; do
+while getopts ':p:r:b:s:d:m:nxh' opt; do
     case "$opt" in
+        p) PROJECT="$OPTARG" ;;
         r) REMOTE="$OPTARG" ;;
         b) BRANCH="$OPTARG" ;;
         s) SUBDIR="$OPTARG" ;;
@@ -84,6 +108,26 @@ AUTHOR_EMAIL="$(git -C "$ROOT" log -1 --format=%ae)"
 [ -n "$AUTHOR_NAME" ] && [ -n "$AUTHOR_EMAIL" ] \
     || die "le commit $SHA n'a pas d'auteur identifiable"
 
+# --- 1. dépôt projet : poussée directe de l'historique local ----------------
+# Le projet occupe la racine de ce dépôt : un lecteur qui ne s'intéresse qu'à la conjecture
+# n'a que ces ~4 Mo à télécharger. Rien à exporter, le contenu est identique par construction.
+if [ "$PROJECT" = "none" ]; then
+    info "→ dépôt projet : ignoré (-p none)"
+else
+    info "→ dépôt projet : $PROJECT ($BRANCH)"
+    if [ "$DRY_RUN" -eq 1 ]; then
+        git -C "$ROOT" push --dry-run "$PROJECT" "HEAD:refs/heads/$BRANCH" \
+            || die "push (simulation) impossible vers $PROJECT — dépôt créé ? clé autorisée ?"
+    else
+        git -C "$ROOT" push --quiet "$PROJECT" "HEAD:refs/heads/$BRANCH" \
+            || die "push impossible vers $PROJECT — dépôt créé ? clé autorisée ?"
+        PROJECT_HEAD="$(git -C "$ROOT" ls-remote "$PROJECT" "refs/heads/$BRANCH" | cut -f1)"
+        [ "$PROJECT_HEAD" = "$(git -C "$ROOT" rev-parse HEAD)" ] \
+            || die "le dépôt projet ne pointe pas sur $SHA ($PROJECT_HEAD)"
+    fi
+fi
+
+# --- 2. miroir `ia/<SUBDIR>` ------------------------------------------------
 # --- clone de travail -------------------------------------------------------
 if [ -d "$WORK/.git" ]; then
     info "→ clone de travail existant : $WORK"
@@ -128,7 +172,8 @@ git -C "$ROOT" ls-tree -r HEAD \
       done
 
 if git -C "$WORK" diff --cached --quiet; then
-    info "rien à publier : $SUBDIR est déjà à jour avec $SHA"
+    info "rien à publier dans le miroir : $SUBDIR est déjà à jour avec $SHA"
+    [ "$PROJECT" = "none" ] || assert_same_tree "origin/$BRANCH"
     [ "$CLEAN" -eq 1 ] && rm -rf "$WORK"
     exit 0
 fi
@@ -154,5 +199,6 @@ REMOTE_SHA="$(git -C "$WORK" ls-remote origin "refs/heads/$BRANCH" | cut -f1)"
 info "publié : $REMOTE ($BRANCH) → ${LOCAL_SHA:0:7}"
 info "URL    : $(printf '%s' "$REMOTE" \
     | sed -E 's#^git@([^:]+):(.*)\.git$#https://\1/\2#; s#\.git$##')/tree/$BRANCH/$SUBDIR"
+[ "$PROJECT" = "none" ] || assert_same_tree HEAD
 [ "$CLEAN" -eq 1 ] && rm -rf "$WORK"
 exit 0

@@ -3,8 +3,11 @@
 **Author:** Bertrand Chatelet
 **Article:** [`proof_en_article.pdf`](proof_en_article.pdf) — *The Connes approach to the
 Riemann Hypothesis: a conditional reduction to the real-zeros theorem*
-**Published:** <https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis> — the
-canonical location of these materials, cited verbatim in Appendix D of the article.
+**Repository:** <https://github.com/bertrandchatelet-rgb/RiemannHypothesis> — the home of these
+materials; clone this one (≈5 MB).
+**Mirror:** <https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis> — the exact
+location cited verbatim by Appendix D of the article, kept byte-identical by
+[`scripts/publish.sh`](scripts/publish.sh).
 **Licence:** MIT — see [`LICENSE`](LICENSE).
 **Status:** build green · **`0` `sorry`** · `riemannHypothesis_proved` depends on **26 named
 axioms + Lean's 3 base axioms** (`propext`, `Classical.choice`, `Quot.sound`) — no `sorryAx`
@@ -156,7 +159,7 @@ RiemanHypothesis-repo/
 ├── results/README.md             ← why no computed data is versioned + Appendix B transcript
 ├── scripts/
 │   ├── README.md                 ← what these scripts are, and what is deliberately not here
-│   ├── publish.sh                ← exports the tracked tree into ia/RiemanHypothesis and pushes
+│   ├── publish.sh                ← publishes to the standalone repo and the ia/<subdir> mirror
 │   ├── lean_verifier.py          ← self-contained `#check @` + `#print axioms` probe
 │   ├── verify_theorem.py         ← CLI: build + verify any theorem, path-independent
 │   └── numeric/                  ← the 11 numerical cross-checks of the article (App. C)
@@ -181,13 +184,13 @@ article ↔ module correspondence is in `lean/docs/correspondence.md`.
 ## 5. Quick start
 
 ```bash
-# 0. Get the sources. The materials live in the `RiemanHypothesis/` subdirectory of the `ia`
-#    repository; the /tree/main/RiemanHypothesis page cited in Appendix D is the web view, not
-#    a git URL — `git clone` takes the repository URL, the subdirectory is a plain path.
-git clone https://github.com/bertrandchatelet-rgb/ia.git
-cd ia/RiemanHypothesis           # from here on, this directory is the repository root
+# 0. Get the sources
+git clone https://github.com/bertrandchatelet-rgb/RiemannHypothesis.git
+cd RiemannHypothesis             # from here on, this directory is the repository root
 
-#    lighter alternative, if this subdirectory is all you want (≈5 MB instead of ≈68 MB):
+#    Arriving through the Appendix D link instead? The same tree is mirrored in the `ia`
+#    repository, which also hosts three unrelated projects (a plain clone of it is ≈68 MB);
+#    take only this subdirectory (≈5 MB in total):
 #    git clone --depth 1 --filter=blob:none --sparse https://github.com/bertrandchatelet-rgb/ia.git
 #    cd ia && git sparse-checkout set RiemanHypothesis && cd RiemanHypothesis
 
@@ -273,10 +276,14 @@ none of them.
 - The article (Appendix C) refers to its scripts as living in `connes/`, the author's working
   directory. In this repository they are under `scripts/numeric/`, byte-identical copies
   (SHA-256 prefixes listed in [`scripts/numeric/README.md`](scripts/numeric/README.md)).
-- The article (Appendix D) points to `https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis`,
-  and that is where these materials now live: the directory `RiemanHypothesis/` of the public
-  repository `bertrandchatelet-rgb/ia`. The link is live and matches the article verbatim; the
-  standalone working copy keeps `lean/` at its root, exactly as published.
+- The article (Appendix D) points to `https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis`.
+  That directory of the public repository `bertrandchatelet-rgb/ia` is the **mirror** of this
+  repository: the link is live and matches the article verbatim, and its tree is byte-identical
+  to the root of `bertrandchatelet-rgb/RiemannHypothesis` (where these materials actually live).
+  `scripts/publish.sh` updates both in one run and fails if the two trees ever differ, so the
+  cited URL cannot silently rot. `ia` also hosts three unrelated projects, which is why the
+  standalone repository exists: a reader who only cares about the Riemann Hypothesis does not
+  have to download them.
 - The tree was synced from the work directory on 2026-12-03 with build artefacts, logs,
   backups (`*.bak-*`) and virtualenvs excluded; see [`.gitignore`](.gitignore).
 
