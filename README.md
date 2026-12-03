@@ -1,5 +1,7 @@
 # The Connes approach to the Riemann Hypothesis — a conditional Lean 4 formalization
 
+[![CI](https://github.com/bertrandchatelet-rgb/RiemannHypothesis/actions/workflows/ci.yml/badge.svg)](https://github.com/bertrandchatelet-rgb/RiemannHypothesis/actions/workflows/ci.yml)
+
 **Author:** Bertrand Chatelet
 **Article:** [`proof_en_article.pdf`](proof_en_article.pdf) — *The Connes approach to the
 Riemann Hypothesis: a conditional reduction to the real-zeros theorem*
@@ -257,6 +259,13 @@ lake env lean /tmp/ax.lean
 
 and the expected output is quoted verbatim in
 [`lean/docs/axioms-full.md`](lean/docs/axioms-full.md) §3.
+
+### CI
+
+These steps also run automatically on GitHub Actions (`.github/workflows/ci.yml`): the `build`
+job runs on every push and pull request, and the `audit` job — the full `run_all.sh`, including
+the ≈35 min `leanchecker --fresh` kernel replay — runs on `main` and on manual dispatch. The
+badge at the top reflects the latest run.
 
 ## 7. Numerical results
 
