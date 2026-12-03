@@ -23,10 +23,12 @@ lean/
 ├── docs/
 │   ├── REFERENCE.md           # full technical reference (status, axiom census, mapping)
 │   └── axioms-ref.md          # the 26 axioms + `#print axioms` trace
-├── lean-audit/                # independent audit tooling + Zulip help-wanted draft
-├── verify-RiemannHypothesis.py
-└── lean_verifier.py
+└── lean-audit/                # independent audit tooling + Zulip help-wanted draft
 ```
+
+🐍 The Python verification tooling now lives at the repository root, in
+[`../scripts/`](../scripts/): [`verify_theorem.py`](../scripts/verify_theorem.py) (command
+line) and [`lean_verifier.py`](../scripts/lean_verifier.py) (self-contained library).
 
 ## Build
 
@@ -60,8 +62,9 @@ lake env lean /tmp/ax.lean
 expected output (26 named axioms + `propext`, `Classical.choice`, `Quot.sound`) and a
 per-axiom bibliographic reference are in [`docs/axioms-ref.md`](docs/axioms-ref.md).
 
-`verify-RiemannHypothesis.py` (with the self-contained `lean_verifier.py`) automates the same
-check for any theorem: it elaborates a probe module with `#check @…` + `#print axioms` and
+[`../scripts/verify_theorem.py`](../scripts/verify_theorem.py) (with the self-contained
+[`../scripts/lean_verifier.py`](../scripts/lean_verifier.py)) automates the same check for any
+theorem: it elaborates a probe module with `#check @…` + `#print axioms` and
 reports `VALID` iff the probe compiles and does not depend on `sorryAx`.
 
 ## Documentation

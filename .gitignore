@@ -18,3 +18,6 @@ __pycache__/
 # ── OS / editor ──────────────────────────────────────────────
 .DS_Store
 .obsidian/
+
+# ── Sondes temporaires du vérificateur Python ──────────────
+.verify_probe_*.lean

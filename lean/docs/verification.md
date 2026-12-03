@@ -4,11 +4,18 @@
 
 ---
 
-## 6. Verification (verify-RiemannHypothesis.py)
+## 6. Verification (scripts/verify_theorem.py)
 
-`verify-RiemannHypothesis.py` (with the self-contained `lean_verifier.py`) builds a module and
-probes `#check @` (signature) + `#print axioms` (axiom dependencies) of a theorem. A theorem is
+[`../../scripts/verify_theorem.py`](../../scripts/verify_theorem.py) (with the self-contained
+[`../../scripts/lean_verifier.py`](../../scripts/lean_verifier.py)) builds a module and probes
+`#check @` (signature) + `#print axioms` (axiom dependencies) of a theorem. A theorem is
 **VALID** iff the probe compiles without error **and** does not depend on `sorryAx`.
+
+```bash
+cd ../..                                # repository root
+python3 scripts/verify_theorem.py \
+    --module RiemannHypothesis.RayleighRitz --theorem RayleighRitz.bound
+```
 
 Run on the structural core of `e_2b` (`RayleighRitz.bound`, the Rayleigh–Ritz factor-1 bound):
 
