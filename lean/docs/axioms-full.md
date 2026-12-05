@@ -1,7 +1,15 @@
-# Axiom census — the 26 proof-path axioms
+# Axiom census — the 22 proof-path axioms
 
 > Extracted verbatim from [`REFERENCE.md`](REFERENCE.md) §3.
 > Section numbers (§3.x) are preserved.
+>
+> **Update (S-tier removal).** Four "\(S\)"-tier axioms — `weilBand_pos`, `weilBand_poly_growth`,
+> `thetaAnsatz_norm` and `weilKernel_even` — have been **discharged to theorems** by making the
+> underlying objects concrete (`weilBand`, `weilKernel` and `thetaAnsatz` in `Defs.lean`). The
+> proof-path census is therefore **22** named axioms (plus Lean's 3 base axioms), down from 26.
+> The structured counts, the `#print axioms` trace, the census table and the cross-check table
+> below are updated accordingly; a few *historical* narrative passages that describe the earlier
+> `19 → 26` transition are retained for the record and flagged where relevant.
 
 ---
 
@@ -27,13 +35,13 @@ imports `Parity.lean` and uses `Parity.theta_hat_even` / `Parity.Xi_complex_even
  k_lam_prolate_integrable, k_lam_prolate_memLp2, khat_lam_prolate_eq_band,
  landau_widom_logistic, projectionCoeff_nonneg, prolateDefect_le_fact64,
  prolateEigenvalue_le_one, prolateGapNorm_bridge_uniform,
- prolate_hermite_rate_uniform, propext, thetaAnsatz_norm,
+ prolate_hermite_rate_uniform, propext,
  theta_hat_exp_type_uniform, theta_hat_ne_zero, weilAnsatzRaw_ne_zero,
- weilBand_poly_growth, weilBand_pos, weilKernel_even, weilKernel_integrable,
+ weilKernel_integrable,
  weilKernel_memLp2, weilOpP_nonneg, weilOpP_selfadjoint_groundState,
  weil_galerkin_sequence, Classical.choice, Quot.sound]
 
-**✅ ON the proof path — the 26 non-base axioms `riemannHypothesis_proved` actually depends on**
+**✅ ON the proof path — the 22 non-base axioms `riemannHypothesis_proved` actually depends on**
 (plus Lean's 3 base axioms `propext`, `Classical.choice`, `Quot.sound`). These are the *only*
 assumptions of the final statement. Any other `axiom` declared in the code is **off the proof
 path** and has **no effect** on the final theorem. (The previous revision of this README quoted
@@ -41,9 +49,10 @@ path** and has **no effect** on the final theorem. (The previous revision of thi
 **proved** λ-dependent assembly bound `e3_assembly_bound_real_axis`: it drops `e3_triangle_bound`
 (the false universal-constant triangle axiom, now replaced by the proved
 `e3_triangle_bound_corrected`) and pulls the eight bridge axioms of that corrected triangle bound
-onto the path — see the 2026-12-02 note below.)
+onto the path — see the 2026-12-02 note below.) The later **S-tier removal** then brought the
+count from 26 to **22** (see the update note at the top of this section).
 
-#### Census of the 26 axioms on the proof path (re-verified 2026-12-02)
+#### Census of the 22 axioms on the proof path (re-verified 2026-12-02; S-tier removal applied)
 
 | #   | Axiom                             | Declared in                | Theme                               |
 | --- | --------------------------------- | -------------------------- | ----------------------------------- |
@@ -57,38 +66,34 @@ onto the path — see the 2026-12-02 note below.)
 | 8   | `k_lam_prolate_memLp2`            | `E3Convergence.lean`       | Stage 4 (corrected triangle bridge) |
 | 9   | `khat_lam_prolate_eq_band`        | `E3Convergence.lean`       | Stage 4 (corrected triangle bridge) |
 | 10  | `projectionCoeff_nonneg`          | `E3Convergence.lean`       | Stage 4 (corrected triangle bridge) |
-| 11  | `weilBand_pos`                    | `E3Convergence.lean`       | Stage 4 (band > 0)                  |
-| 12  | `weilBand_poly_growth`            | `E3Convergence.lean`       | Stage 4 (band polynomial)           |
-| 13  | `weilKernel_memLp2`               | `E3Convergence.lean`       | Stage 4 (corrected triangle bridge) |
-| 14  | `theta_hat_exp_type_uniform`      | `E3Convergence.lean`       | Stage 4 (uniform Paley–Wiener)      |
-| 15  | `Xi_complex_exp_type`             | `E3Convergence.lean`       | Stage 4 (growth of Ξ)               |
-| 16  | `thetaAnsatz_norm`                | `E3Convergence.lean`       | Thm 6.1 kernel (normalisation)      |
-| 17  | `weilKernel_integrable`           | `E3Convergence.lean`       | Thm 6.1 kernel                      |
-| 18  | `weilKernel_even`                 | `E3Convergence.lean`       | Thm 6.1 kernel                      |
-| 19  | `theta_hat_ne_zero`               | `E3Convergence.lean`       | Thm 6.1 kernel                      |
-| 20  | `weil_galerkin_sequence`          | `E3Convergence.lean`       | Thm 6.1 kernel (Galerkin passage)   |
-| 21  | `galerkin_gap_bridge`             | `E2bErrorControl.lean`     | gap ≥ 1 (KLMN/Krein)                |
-| 22  | `aOperatorNorm_le_4lam`           | `E2bErrorControl.lean`     | `e_2b` (`‖A_λ‖ ≤ 4λ`)               |
-| 23  | `weilAnsatzRaw_ne_zero`           | `E2bErrorControl.lean`     | `e_2b` (minimiser non-zero)             |
-| 24  | `weilOpP_nonneg`                  | `E2bErrorControl.lean`     | `e_2b` (`P_λ ≥ 0`)                  |
-| 25  | `weilOpP_selfadjoint_groundState` | `E2bErrorControl.lean`     | `e_2b` (structural, Lemma B′)       |
-| 26  | `prolateDefect_le_fact64`         | `E2bErrorControl.lean`     | `e_2b` (analytic, Lemma B′)         |
+| 11  | `weilKernel_memLp2`               | `E3Convergence.lean`       | Stage 4 (corrected triangle bridge) |
+| 12  | `theta_hat_exp_type_uniform`      | `E3Convergence.lean`       | Stage 4 (uniform Paley–Wiener)      |
+| 13  | `Xi_complex_exp_type`             | `E3Convergence.lean`       | Stage 4 (growth of Ξ)               |
+| 14  | `weilKernel_integrable`           | `E3Convergence.lean`       | Thm 6.1 kernel                      |
+| 15  | `theta_hat_ne_zero`               | `E3Convergence.lean`       | Thm 6.1 kernel                      |
+| 16  | `weil_galerkin_sequence`          | `E3Convergence.lean`       | Thm 6.1 kernel (Galerkin passage)   |
+| 17  | `galerkin_gap_bridge`             | `E2bErrorControl.lean`     | gap ≥ 1 (KLMN/Krein)                |
+| 18  | `aOperatorNorm_le_4lam`           | `E2bErrorControl.lean`     | `e_2b` (`‖A_λ‖ ≤ 4λ`)               |
+| 19  | `weilAnsatzRaw_ne_zero`           | `E2bErrorControl.lean`     | `e_2b` (minimiser non-zero)         |
+| 20  | `weilOpP_nonneg`                  | `E2bErrorControl.lean`     | `e_2b` (`P_λ ≥ 0`)                  |
+| 21  | `weilOpP_selfadjoint_groundState` | `E2bErrorControl.lean`     | `e_2b` (structural, Lemma B′)       |
+| 22  | `prolateDefect_le_fact64`         | `E2bErrorControl.lean`     | `e_2b` (analytic, Lemma B′)         |
 
-Distribution by file: `E3Convergence.lean` 16, `E2bErrorControl.lean` 6,
-`SlepianPollakLandau.lean` 4 (total 26).
+Distribution by file: `E3Convergence.lean` 12, `E2bErrorControl.lean` 6,
+`SlepianPollakLandau.lean` 4 (total 22).
 
 | Theme                                                                                                      | Axioms actually used by the proof |
 | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Theorem 6.2 (Ξ = Fourier, explicit<br>kernel)                                                              | **No axiom** —<br>`fact62_Xi_is_Fourier_of_riemannPhi`,<br>`fact62_Xi_is_Fourier_of_k` and<br>`Xi_complex_agrees` are **theorems**<br>(0 axiom); the assembly `k = E(h)`<br>remains paper-level (Appendix E) |
 | Theorem 6.4 (three-lines + constant)<br>— **4 axioms**                                                     | `prolateGapNorm_bridge_uniform`,<br>`prolate_hermite_rate_uniform`,<br>`landau_widom_logistic`,<br>`prolateEigenvalue_le_one` (the<br>uniform rates<br>`fact64_gap_rate_uniform`,<br>`fact64_tail_rate_uniform`,<br>`fact64_uniform_rate`,<br>`fact64Constant_uniform` and<br>`fact64_three_lines_holo` are now<br>**theorems**) |
-| Stage-4 E3 bounds / bridges (θ̂_λ → Ξ)<br>— **12 axioms**                                                  | `e3_error_bound`, the eight corrected-triangle<br>bridge axioms (`error_norm_eq_L2`,<br>`k_lam_prolate_integrable`,<br>`k_lam_prolate_memLp2`,<br>`khat_lam_prolate_eq_band`,<br>`projectionCoeff_nonneg`, `weilBand_pos`,<br>`weilBand_poly_growth`, `weilKernel_memLp2`),<br>`theta_hat_exp_type_uniform`,<br>`Xi_complex_exp_type`, `galerkin_gap_bridge`<br>(the assembled λ-dependent bound<br>`e3_assembly_bound_real_axis`,<br>`theta_hat_paley_wiener_uniform`,<br>`spectral_gap_lower_bound` and<br>`excess_nonneg` are now **theorems**;<br>`projectionCoeff_abs_le_one` is a theorem<br>via Cauchy–Schwarz; the former false<br>universal-constant axiom `e3_triangle_bound`<br>is **no longer on the path** — it is replaced<br>by the proved `e3_triangle_bound_corrected`) |
+| Stage-4 E3 bounds / bridges (θ̂_λ → Ξ)<br>— **10 axioms**                                                  | `e3_error_bound`, the six corrected-triangle<br>bridge axioms (`error_norm_eq_L2`,<br>`k_lam_prolate_integrable`,<br>`k_lam_prolate_memLp2`,<br>`khat_lam_prolate_eq_band`,<br>`projectionCoeff_nonneg`, `weilKernel_memLp2`),<br>`theta_hat_exp_type_uniform`,<br>`Xi_complex_exp_type`, `galerkin_gap_bridge`<br>(the assembled λ-dependent bound<br>`e3_assembly_bound_real_axis`,<br>`theta_hat_paley_wiener_uniform`,<br>`spectral_gap_lower_bound` and<br>`excess_nonneg` are now **theorems**;<br>`projectionCoeff_abs_le_one` is a theorem<br>via Cauchy–Schwarz; the former false<br>universal-constant axiom `e3_triangle_bound`<br>is **no longer on the path** — it is replaced<br>by the proved `e3_triangle_bound_corrected`) |
 | e_2b energy/operator bounds<br>— **5 axioms**                                                              | `aOperatorNorm_le_4lam`,<br>`weilAnsatzRaw_ne_zero`, `weilOpP_nonneg`,<br>and the two Lemma B′ axioms<br>`weilOpP_selfadjoint_groundState` +<br>`prolateDefect_le_fact64`<br>(now-theorems/definitions:<br>`weilAnsatz_norm`,<br>`positiveEnergy_le_operator_L2`,<br>`positiveEnergy_le_operatorNorm_mul_defect`,<br>`minPositiveEnergy_nonneg`,<br>`operator_norm_triangle`,<br>`weilOpShift_norm_le`,<br>`shiftConstant_le_poly`<br>(ex-`rosser_schoenfeld_shift`),<br>`weilOpP_eq`) |
-| Theorem 6.1 kernel / Toeplitz–Weil<br>— **5 axioms**<br>(ex-`weil_toeplitz_hypotheses`,<br>now decomposed) | `thetaAnsatz_norm`,<br>`weilKernel_integrable`, `weilKernel_even`,<br>`theta_hat_ne_zero`,<br>`weil_galerkin_sequence` (the Galerkin<br>limit passage); `theorem61_real_zeros`<br>itself is pure — `[propext,<br>Classical.choice, Quot.sound]` |
+| Theorem 6.1 kernel / Toeplitz–Weil<br>— **3 axioms**<br>(ex-`weil_toeplitz_hypotheses`,<br>now decomposed) | `weilKernel_integrable`,<br>`theta_hat_ne_zero`,<br>`weil_galerkin_sequence` (the Galerkin<br>limit passage); `theorem61_real_zeros`<br>itself is pure — `[propext,<br>Classical.choice, Quot.sound]` |
 
 
-**Total: 4 + 12 + 5 + 5 = 26 axioms** (plus Lean's 3 base axioms `propext`,
-`Classical.choice`, `Quot.sound`). The same trace restricted to the strip gives the 27 axioms of
-`e3_riemann_hypothesis` (the 26 + `xi_no_zero_outside_strip`).
+**Total: 4 + 10 + 5 + 3 = 22 axioms** (plus Lean's 3 base axioms `propext`,
+`Classical.choice`, `Quot.sound`). The same trace restricted to the strip gives the 23 axioms of
+`e3_riemann_hypothesis` (the 22 + `xi_no_zero_outside_strip`).
 
 
 **❌ OFF the proof path** — the compiled library declares **105** `axiom`s
@@ -108,7 +113,7 @@ declares no axiom). **79** of the 105 are absent from the
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SlepianPollakLandau.lean`        | `slepian_pollak_landau_gap`, `slepian1978_gap_double_exp`, `paley_wiener_type` |
 | `E2bErrorControl.lean`            | `spectral_gap_uniform` (consumed only by the off-path `e2b_assembly_bound`) |
-| `E3Convergence.lean`              | `thetaAnsatz_eq_weilKernel`, `weilAnsatz_eq_k_lam_prolate`, `e3_triangle_bound`<br>(the latter is the former false universal-constant triangle axiom, no longer consumed by the<br>final theorem — replaced by the proved `e3_triangle_bound_corrected`); the eight bridge axioms<br>`error_norm_eq_L2`, `khat_lam_prolate_eq_band`, `k_lam_prolate_integrable`,<br>`k_lam_prolate_memLp2`, `projectionCoeff_nonneg`, `weilBand_pos`, `weilBand_poly_growth`,<br>`weilKernel_memLp2` are now **on** the path (see the census above) |
+| `E3Convergence.lean`              | `thetaAnsatz_eq_weilKernel`, `weilAnsatz_eq_k_lam_prolate`, `e3_triangle_bound`<br>(the latter is the former false universal-constant triangle axiom, no longer consumed by the<br>final theorem — replaced by the proved `e3_triangle_bound_corrected`); the six bridge axioms<br>`error_norm_eq_L2`, `khat_lam_prolate_eq_band`, `k_lam_prolate_integrable`,<br>`k_lam_prolate_memLp2`, `projectionCoeff_nonneg`, `weilKernel_memLp2` are now **on** the path<br>(see the census above); the parity `weilKernel_even` and the band axioms `weilBand_pos` /<br>`weilBand_poly_growth` are now **theorems** (S-tier removal) |
 | `RHFinal.lean`                    | `xi_no_zero_outside_strip` (used by `e3_riemann_hypothesis`, not by the final<br>unrestricted statement — this is the 27th axiom of the strip trace) |
 | `Fact63.lean`                     | `prolate_eigenvalue_pos`, `prolate_eigenvalue_lt_one`, `prolate_eigenvalue_simple`,<br>`prolate_eigenvalue_strict_decreasing`, `prolate_eigenvalue_tendsto_zero`,<br>`prolateWaveFunction_even` |
 | `Fact63Contraction.lean`          | `concentration_operator_contractive`, `hermite_combination_bessel` (consumed by the<br>de-axiomatised **theorem** `prolate_eigenvalue_le_one`, off the path) |
@@ -145,7 +150,8 @@ former Theorem 6.2 axiom is gone: it is now proved in `Fact62Fourier.lean`; the 
 > proved `e3_triangle_bound_corrected`) and **pulls onto the path** the eight bridge axioms that
 > `e3_triangle_bound_corrected` needs: `error_norm_eq_L2`, `k_lam_prolate_integrable`,
 > `k_lam_prolate_memLp2`, `khat_lam_prolate_eq_band`, `projectionCoeff_nonneg`, `weilBand_pos`,
-> `weilBand_poly_growth`, `weilKernel_memLp2`. Net effect: 19 − 1 + 8 = 26. In the same pass the
+> `weilBand_poly_growth`, `weilKernel_memLp2`. Net effect: 19 − 1 + 8 = 26 (→ **22** after the
+> later S-tier removal, see the update note at the top). In the same pass the
 > two redundant parity **axioms** `theta_hat_even` / `Xi_complex_even` of
 > `ThetaHatConvergence.lean` were **removed**: the file now imports `Parity.lean` and uses the
 > proved `Parity.theta_hat_even` / `Parity.Xi_complex_even` (this only affects the off-path
@@ -163,13 +169,13 @@ former Theorem 6.2 axiom is gone: it is now proved in `Fact62Fourier.lean`; the 
 
 | Declaration                                                                              | Axioms | Comment                                                                       |
 | ---------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
-| `riemannHypothesis_proved`                                                               | **26** | 29 entries including the 3 base axioms                                        |
-| `e3_riemann_hypothesis`                                                                  | **27** | the 26 + `xi_no_zero_outside_strip`                                           |
-| `ThetaHatCompact.e3_riemann_hypothesis_on_strip`                                         | **26** | exactly the 26 of the final theorem                                           |
-| `ThetaHatCompact.theta_hat_converges_Xi_proved`                                          | **24** | 26 − `theta_hat_ne_zero` − `weil_galerkin_sequence`                           |
-| `ThetaHatConvergence.theta_hat_converges_Xi_derived`                                     | **23** | 26 − `theta_hat_ne_zero` − `weilKernel_even` − `weil_galerkin_sequence`       |
-| `ThetaHatConvergence.theta_hat_converges_Xi_derived_full`                                | **24** | the 23 of `_derived` + `weilKernel_even` (full band via parity)               |
-| `ThetaHatConvergence.e3_assembly_bound_real_axis`                                        | **22** | λ-dependent assembly bound (see below)                                        |
+| `riemannHypothesis_proved`                                                               | **22** | 25 entries including the 3 base axioms                                        |
+| `e3_riemann_hypothesis`                                                                  | **23** | the 22 + `xi_no_zero_outside_strip`                                           |
+| `ThetaHatCompact.e3_riemann_hypothesis_on_strip`                                         | **22** | exactly the 22 of the final theorem                                           |
+| `ThetaHatCompact.theta_hat_converges_Xi_proved`                                          | **20** | 22 − `theta_hat_ne_zero` − `weil_galerkin_sequence`                           |
+| `ThetaHatConvergence.theta_hat_converges_Xi_derived`                                     | **20** | 22 − `theta_hat_ne_zero` − `weil_galerkin_sequence` (weilKernel_even is now a theorem)       |
+| `ThetaHatConvergence.theta_hat_converges_Xi_derived_full`                                | **20** | the 20 of `_derived` (full band via parity; `weilKernel_even` is a theorem)               |
+| `ThetaHatConvergence.e3_assembly_bound_real_axis`                                        | **19** | λ-dependent assembly bound (see below)                                        |
 | `theta_hat_real_zeros`                                                                   | **3**  | `theta_hat_ne_zero`, `weilKernel_integrable`, `weil_galerkin_sequence`        |
 | `energy_bound_lemme_B`                                                                   | **9**  | 4 Theorem 6.4 + 5 `e_2b` axioms (see below)                                   |
 | `fact64_uniform_rate`, `fact64Constant_uniform`, `fact64_convergence_klam_to_Xi_prolate` | **4**  | exactly the Theorem 6.4 group                                                 |
@@ -180,14 +186,13 @@ former Theorem 6.2 axiom is gone: it is now proved in `Fact62Fourier.lean`; the 
 | `prolate_eigenvalue_le_one` (theorem)                                                    | **2**  | `concentration_operator_contractive`, `hermite_combination_bessel` (off path) |
 | `e2b_assembly_bound`                                                                     | **1**  | `spectral_gap_uniform` (off path)                                             |
 | `Parity.Xi_complex_even`                                                                 | **0**  | pure mathlib (`completedRiemannZeta₀_one_sub`)                                |
-| `Parity.theta_hat_even`                                                                  | **1**  | `weilKernel_even` only                                                        |
-| `ThetaHatConvergence.theta_hat_converges_Xi_on_full_band`                                | **2**  | `weilKernel_integrable` + `weilKernel_even` (via `Parity.*`)                  |
+| `Parity.theta_hat_even`                                                                  | **0**  | pure — `[propext, Classical.choice, Quot.sound]` (`weilKernel_even` is a theorem)                                                        |
+| `ThetaHatConvergence.theta_hat_converges_Xi_on_full_band`                                | **1**  | `weilKernel_integrable` only (`weilKernel_even` is a theorem)                  |
 
 **Details for the three flagged rows.**
 
 - `ThetaHatConvergence.e3_assembly_bound_real_axis` — the λ-dependent assembly bound, which does
-  **not** use `theta_hat_exp_type_uniform`, `theta_hat_ne_zero`, `weilKernel_even` or
-  `weil_galerkin_sequence`.
+  **not** use `theta_hat_exp_type_uniform`, `theta_hat_ne_zero` or `weil_galerkin_sequence`.
 - `energy_bound_lemme_B` — the 4 Theorem 6.4 axioms **plus** `aOperatorNorm_le_4lam`,
   `prolateDefect_le_fact64`, `weilAnsatzRaw_ne_zero`, `weilOpP_nonneg`,
   `weilOpP_selfadjoint_groundState`.
@@ -243,7 +248,7 @@ six modules:
   `exists_upper/lower_strip_margin_of_compact`, 0 `sorry`).
 - `Parity.lean` — `Xi_complex_even` (**proved** via the functional equation
   `completedRiemannZeta₀_one_sub`, pure mathlib) and `theta_hat_even` (**proved** from the
-  kernel-parity axiom `weilKernel_even` + the change-of-variables theorem
+  kernel-parity theorem `weilKernel_even` (formerly an axiom, now a theorem) + the change-of-variables theorem
   `fourier_integral_comp_neg` — now **proved**). `ThetaHatConvergence.lean` no longer
   re-declares these two as axioms: it imports `Parity.lean` and uses `Parity.theta_hat_even` /
   `Parity.Xi_complex_even`.
@@ -287,9 +292,10 @@ The table lists every `axiom` declared in this cluster together with the classic
 stands for. **No axiom of this cluster is on the proof path of `theorem61_real_zeros` any more**:
 since the "Option B" refactor (audit note below) the latter is a **pure Hurwitz assembly**, and the
 former generic limit-passage axiom `theorem61_galerkin_passage` was **removed** — its content is now
-carried by the five kernel axioms of `E3Convergence.lean` (§3 chain `e`: `weilKernel_integrable`,
-`weilKernel_even`, `theta_hat_ne_zero`, `weil_galerkin_sequence`, `thetaAnsatz_norm`, which together
-replaced the single former `weil_toeplitz_hypotheses` axiom). The rows coming from
+carried by the three kernel axioms of `E3Convergence.lean` (§3 chain `e`: `weilKernel_integrable`,
+`theta_hat_ne_zero`, `weil_galerkin_sequence`, which together
+replaced the single former `weil_toeplitz_hypotheses` axiom; the parity `weilKernel_even` and the
+normalization `thetaAnsatz_norm` are now **theorems**). The rows coming from
 `ToeplitzInterlacing.lean` (Fejér–Riesz, Herglotz, Szegő, …) belong to the alternative "correct"
 interlacing framework and are **off the transitive closure** of the theorem.
 
@@ -315,11 +321,11 @@ interlacing framework and are **off the transitive closure** of the theorem.
 > `theorem61_galerkin_passage` (dropping its `Differentiable ℂ ηhat` conjunct). *Option B* then
 > **eliminated** the axiom: its content moved into `weil_toeplitz_hypotheses` (`E3Convergence.lean`,
 > later split into five kernel axioms), and `theorem61_real_zeros` became a pure Hurwitz assembly.
-> Grand-total axiom-count sequence: **15 → 14 → 13 → 17 → 19 → 26**.
+> Grand-total axiom-count sequence: **15 → 14 → 13 → 17 → 19 → 26 → 22**.
 
 > The only consumer of the truncations, `theta_hat_real_zeros` (`E3Convergence.lean`), lists
 > `theta_hat_ne_zero`, `weilKernel_integrable` and `weil_galerkin_sequence` in its `#print axioms`
-> closure — i.e. three of the five kernel axioms that replaced the former `weil_toeplitz_hypotheses`
+> closure — i.e. the three kernel axioms that replaced the former `weil_toeplitz_hypotheses`
 > (verified 2026-12-02; the former analyticity axiom `fourier_integral_entire` is now a
 > **theorem**, so it no longer appears there). The "finite
 > truncations have real zeros" part is **de-axiomatized** in `Theorem61Refine.lean`:
@@ -423,18 +429,18 @@ strictly positive, hence even ground state (Perron–Frobenius / Krein–Rutman)
 
 #### Chain `e` — analytic (**`E3Convergence.lean`**, **`E2bErrorControl.lean`**)
 
-The axioms declared in this cluster, one row per axiom. The first five are the 2026-12-01 **split**
+The axioms declared in this cluster, one row per axiom. The first three are the 2026-12-01 **split**
 of the former single axiom ~~`weil_toeplitz_hypotheses`~~ (Toeplitz/Weil spectral hypotheses +
 Galerkin limit passage: KLMN + Krein + min-max, CvS Thm 6.1) — `theorem61_real_zeros` itself is
-**pure** (`[propext, Classical.choice, Quot.sound]`).
+**pure** (`[propext, Classical.choice, Quot.sound]`). The parity `weilKernel_even` and the
+normalization `thetaAnsatz_norm` (two further members of the original split) are now **theorems**
+and are no longer rows of this table.
 
 | Axiom                             | Lean statement (abbreviated)                                       | Role                                    | Exact reference |
 | --------------------------------- | ------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------- |
 | `weilKernel_integrable`           | `IntegrableOn (weilKernel λ)`<br>on `[−b_λ/2, b_λ/2]`              | Thm 6.1 kernel                          | Connes–van Suijlekom, *CMP* **406** (2025), Thm 6.1 |
-| `weilKernel_even`                 | `weilKernel λ (−x) = weilKernel λ x`                               | Thm 6.1 kernel<br>(parity)              | idem, Thm 6.1 |
 | `theta_hat_ne_zero`               | `theta_hat λ ≠ 0`                                                  | Thm 6.1 kernel<br>(non-vanishing)       | idem, Thm 6.1 |
 | `weil_galerkin_sequence`          | `∃ ηseq : ℕ → ℂ → ℂ`, entire,<br>zeros real, unif. `→ theta_hat λ` | Thm 6.1 kernel<br>(Galerkin passage)    | idem, Thm 6.1 ;<br>Kato/Krein limit |
-| `thetaAnsatz_norm`                | `‖thetaAnsatz λ‖ = 1`                                              | Thm 6.1 kernel<br>(unit minimiser)      | project normalisation<br>of `thetaAnsatz` |
 | `Xi_complex_exp_type`             | `∃ M τ > 0, ∀ z,`<br>`‖Xi_complex z‖ ≤ M·e^{τ·\|z.im\|}`           | growth of<br>`Ξ = ξ(1/2+iz)`            | J. Hadamard (1896) ;<br>E. C. Titchmarsh (1986), §2.12 |
 | `theta_hat_exp_type_uniform`      | `idem, ∀ᶠ λ in atTop`<br>(constants uniform in `λ`)                | uniform exponential<br>type of `θ̂_λ`   | **Paley–Wiener (1934)**<br>+ **A. Weil (1952)** |
 | `aOperatorNorm_le_4lam`           | `aOperatorNorm λ ≤ 4λ`<br>(`1 < λ`)                                | `‖A_λ‖ ≤ 4λ`                            | **A. Weil** (1952) ; **Rosser–Schoenfeld** (1962) PNT ; **von Mangoldt** (1895) |
@@ -537,7 +543,7 @@ Galerkin limit passage: KLMN + Krein + min-max, CvS Thm 6.1) — `theorem61_real
 
 | Axiom                                                                                                                                                                                                                                                                                                                                                                                                                         | Admitted theorem                                                                                                                                                                                                                                                                                                                                                                                                                                | Exact reference |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **`e3_error_bound`** + the eight<br>corrected-triangle bridge axioms<br>(`error_norm_eq_L2`,<br>`k_lam_prolate_integrable`,<br>`k_lam_prolate_memLp2`,<br>`khat_lam_prolate_eq_band`,<br>`projectionCoeff_nonneg`,<br>`weilBand_pos`, `weilBand_poly_growth`,<br>`weilKernel_memLp2`), and<br>**`theta_hat_exp_type_uniform`** (the uniform<br>Paley–Wiener type<br>`theta_hat_paley_wiener_uniform` is<br>now a **theorem**) | Stage-4 bridges θ̂_λ → Ξ (uniform<br>assembly, excess decay,<br>uniform Paley–Wiener type); the<br>λ-dependent assembly bound<br>`e3_assembly_bound_real_axis` is now<br>**proved** (the former false<br>`e3_assembly_uniform` is **deleted** and<br>the old `e3_triangle_bound` axiom is<br>**off the path**, replaced by the proved<br>`e3_triangle_bound_corrected`); the ratio<br>identity `excess_bound = excess/gap`<br>is now **proved** | A. Weil (1952) ; Slepian–Pollak (1961) /<br>Landau–Widom (1980) ; Kato (1966) Ch. VI ;<br>Perron–Frobenius / Krein–Rutman (1948) ;<br>Paley–Wiener (1934) (reduction module<br>`Stage4Reduction.lean`) |
+| **`e3_error_bound`** + the six<br>corrected-triangle bridge axioms<br>(`error_norm_eq_L2`,<br>`k_lam_prolate_integrable`,<br>`k_lam_prolate_memLp2`,<br>`khat_lam_prolate_eq_band`,<br>`projectionCoeff_nonneg`,<br>`weilKernel_memLp2`), and<br>**`theta_hat_exp_type_uniform`** (the uniform<br>Paley–Wiener type<br>`theta_hat_paley_wiener_uniform` is<br>now a **theorem**) | Stage-4 bridges θ̂_λ → Ξ (uniform<br>assembly, excess decay,<br>uniform Paley–Wiener type); the<br>λ-dependent assembly bound<br>`e3_assembly_bound_real_axis` is now<br>**proved** (the former false<br>`e3_assembly_uniform` is **deleted** and<br>the old `e3_triangle_bound` axiom is<br>**off the path**, replaced by the proved<br>`e3_triangle_bound_corrected`); the ratio<br>identity `excess_bound = excess/gap`<br>is now **proved** | A. Weil (1952) ; Slepian–Pollak (1961) /<br>Landau–Widom (1980) ; Kato (1966) Ch. VI ;<br>Perron–Frobenius / Krein–Rutman (1948) ;<br>Paley–Wiener (1934) (reduction module<br>`Stage4Reduction.lean`) |
 
 > ℹ️ **The change-of-variables identity `Parity.fourier_integral_comp_neg` is now a theorem
 > (0 `sorry`)** — proved in `Parity.lean` via `Measure.restrict_map` + `Measure.map_neg_eq_self`
@@ -552,13 +558,13 @@ Galerkin limit passage: KLMN + Krein + min-max, CvS Thm 6.1) — `theorem61_real
 > `connes_trace_formula` (Connes, *Selecta Math.* 1999), Plans B (`Connes–Consani`, *The scaling
 > site*, 2014) or Thm 6.1 (`Connes–van Suijlekom`, *CMP* 406, 2025).
 
-No axiom now cites the Letter: all twelve formerly-Letter-only axioms (`aOperatorNorm_le_4lam`,
-`Xi_complex_exp_type`, and the ten Stage-4 axioms) were **re-attributed 2026-12-02** to
+No axiom now cites the Letter: all ten formerly-Letter-only axioms (`aOperatorNorm_le_4lam`,
+`Xi_complex_exp_type`, and the eight Stage-4 axioms) were **re-attributed 2026-12-02** to
 pre-Letter references (Weil 1952 ; S-P-L 1961 / Landau–Widom 1980 ; Kato 1966 ; Hadamard–Titchmarsh ;
 Paley–Wiener 1934 ; Perron–Frobenius / Krein–Rutman).
 
-**Stage 4 — `θ̂_λ → Ξ`** (10 axioms, re-attributed to pre-Letter references — see the table below):
-`e3_error_bound`, `theta_hat_exp_type_uniform`, and the eight corrected-triangle bridge axioms.
+**Stage 4 — `θ̂_λ → Ξ`** (8 axioms, re-attributed to pre-Letter references — see the table below):
+`e3_error_bound`, `theta_hat_exp_type_uniform`, and the six corrected-triangle bridge axioms.
 
 | Axiom                        | Content (Lean statement, abbreviated)                             | Role in the proof                                        |
 | ---------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------- |
@@ -568,8 +574,6 @@ Paley–Wiener 1934 ; Perron–Frobenius / Krein–Rutman).
 | `k_lam_prolate_memLp2`       | `k_λ ∈ L²` on the band                                            | L² hypothesis of the Mellin bound                        |
 | `khat_lam_prolate_eq_band`   | `k̂_λ(z) = ∫_{band} k_λ(x)·e^{2πizx}` (log-variable convention)   | puts `η_λ` and `k_λ` on a common interval                |
 | `projectionCoeff_nonneg`     | `0 ≤ c_λ = ⟪θ_x, k_λ⟫`                                            | absorbs the `abs(c−1)·‖Ξ‖` term (sign positivity)        |
-| `weilBand_pos`               | `0 < L_λ = weilBand λ`                                            | band non-degeneracy                                      |
-| `weilBand_poly_growth`       | `√(L_λ) ≤ C·λ^(1/16)` eventually                                  | absorbs the `√L_λ` Mellin factor by the excess decay     |
 | `weilKernel_memLp2`          | `η_λ ∈ L²` on the band                                            | L² hypothesis of the Mellin bound                        |
 | `theta_hat_exp_type_uniform` | `‖θ̂_λ(z)‖ ≤ M·e^{τ·abs(ℑz)}`, `M, τ > 0` independent of `λ`      | uniform Paley–Wiener type (feeds the final Hurwitz step) |
 
@@ -577,7 +581,7 @@ Paley–Wiener 1934 ; Perron–Frobenius / Krein–Rutman).
 > `e3_triangle_bound_corrected`. The assembly bound `e3_assembly_bound_real_axis` and the uniform
 > Paley–Wiener type `theta_hat_paley_wiener_uniform` are now **theorems**.
 
-**Axioms now citing only earlier (pre-Letter) references** (all of chain `e` — the twelve
+**Axioms now citing only earlier (pre-Letter) references** (all of chain `e` — the ten
 formerly-Letter-only axioms, re-attributed 2026-12-02):
 
 | Axiom                                                                                    | Reference                                                                            |
@@ -595,23 +599,20 @@ formerly-Letter-only axioms, re-attributed 2026-12-02):
 | `k_lam_prolate_memLp2`                                                                   | Slepian–Pollak (1961) ; Landau–Widom (1980)                                          |
 | `khat_lam_prolate_eq_band`                                                               | Slepian–Pollak (1961) ; Landau–Widom (1980)                                          |
 | `projectionCoeff_nonneg`                                                                 | Perron (1907) / Frobenius (1912) ; Krein–Rutman (1948)                               |
-| `weilBand_pos`                                                                           | A. Weil (1952) — Weil band `L_λ = 2 log λ > 0`                                       |
-| `weilBand_poly_growth`                                                                   | A. Weil (1952) — Weil band `L_λ = 2 log λ` (log growth)                              |
 | `weilKernel_memLp2`                                                                      | A. Weil (1952) — Weil kernel `η_λ` even L² ground state                              |
 | `theta_hat_exp_type_uniform`                                                             | Paley–Wiener (1934) + A. Weil (1952)                                                 |
 | `galerkin_gap_bridge`                                                                    | Kato (1966), VI §1.5 (KLMN) / VI §3.5 (Krein)                                        |
 | `digamma_quarter`                                                                        | C. F. Gauss ; Abramowitz–Stegun 6.3.6                                                |
 
 **Theorem 6.1 applied to the Weil form** — decomposition of the former `weil_toeplitz_hypotheses`
-(Connes–van Suijlekom, *CMP* 406, 2025, Thm 6.1) + the minimizer normalization:
+(Connes–van Suijlekom, *CMP* 406, 2025, Thm 6.1). The parity `weilKernel_even` and the minimizer
+normalization `thetaAnsatz_norm` are now **theorems** (not rows below):
 
 | Axiom                    | Content                                                                | Reference (the article)                                                    |
 | ------------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | `weilKernel_integrable`  | η_λ = `weilKernel lam` integrable on `[-L_λ/2, L_λ/2]`                 | §3.1–3.3 (A_λ on L²([λ⁻¹,λ], du/u) ; θ_x supported in [x^{-1/2}, x^{1/2}]) |
-| `weilKernel_even`        | η_λ even                                                               | §8.1 step (a) (l.323–324, 741–742)                                         |
 | `theta_hat_ne_zero`      | θ̂_λ ≠ 0                                                               | §4 (l.397, « η̂ ≢ 0 »)                                                     |
 | `weil_galerkin_sequence` | Galerkin limit passage (entire functions, real zeros → θ̂_λ uniformly) | §4 Step 2 (l.397) ; Appendix A (l.425) ; Thm 6.1                           |
-| `thetaAnsatz_norm`       | ‖θ_x‖ = 1 (unit minimizer)                                             | §8.2 (l.748, « take θ_x unit ») ; §3.2                                     |
 
 (`projectionCoeff_abs_le_one` is **no longer an axiom**: it is a theorem (Cauchy–Schwarz) and is
 not in any trace. `aOperatorNorm_le_4lam` and `Xi_complex_exp_type` are **on** the proof path
@@ -646,17 +647,18 @@ describe *what* each object is, but cite no section.)
 
 > ✅ **De-axiomatization (Étape 2bis ).** `theta_hat` is now a **`def`** (Fourier
 > transform of the Weil kernel `weilKernel` on `[-L_λ/2, L_λ/2]`); the former
-> `axiom weil_toeplitz_hypotheses` is split into 5 primitive axioms (`weilBand_pos`,
-> `weilKernel_integrable`, `weilKernel_even`, `theta_hat_ne_zero`, `weil_galerkin_sequence`).
+> `axiom weil_toeplitz_hypotheses` is split into primitive axioms (`weilKernel_integrable`,
+> `theta_hat_ne_zero`, `weil_galerkin_sequence`, together with `weilBand_pos` and `weilKernel_even`,
+> the last two now **theorems** after the S-tier removal).
 > Two deep bounds are now **proved** (0 `sorry`):
 > - `MellinBridge.fourier_norm_bound_of_support`:
 >   `‖∫_{[-ℓ,ℓ]} f(x)e^{2πizx}dx‖ ≤ ‖f‖₂·√(2ℓ)·e^{2πℓ|ℑz|}` (Cauchy–Schwarz) ;
 > - `e3_triangle_bound_corrected`:
 >   `‖θ̂_x(z)−Ξ(z)‖ ≤ √(L_λ)·e^{π·L_λ·|ℑz|}·‖θ_x−c·k_λ‖ + ‖c·k̂_λ(z)−Ξ(z)‖`
 >   (the former `axiom e3_triangle_bound` had a **non-uniform** constant and a wrong last term
->   `|c|·‖k̂−Ξ‖`). Its `#print axioms` is the seven bridge axioms `error_norm_eq_L2`,
->   `k_lam_prolate_integrable`, `k_lam_prolate_memLp2`, `khat_lam_prolate_eq_band`, `weilBand_pos`,
->   `weilKernel_integrable`, `weilKernel_memLp2`. The **λ-dependent assembly bound**
+>   `|c|·‖k̂−Ξ‖`). Its `#print axioms` is the six bridge axioms `error_norm_eq_L2`,
+>   `k_lam_prolate_integrable`, `k_lam_prolate_memLp2`, `khat_lam_prolate_eq_band`,
+>   `weilKernel_integrable`, `weilKernel_memLp2` (`weilBand_pos` is now a theorem). The **λ-dependent assembly bound**
 >   `ThetaHatConvergence.e3_assembly_bound_real_axis` now assembles it (plus `e3_error_bound` and
 >   the `|c| ≤ 1` / excess inputs) — this is the proved bound that replaced the false
 >   `e3_assembly_uniform` and on which the final chain is wired.
@@ -693,7 +695,7 @@ The global assembly theorems are now trivial corollaries:
 **Natural boundary.** The final chain (`e3_assembly_bound_real_axis` →
 `theta_hat_converges_Xi_derived` → `theta_hat_converges_Xi_proved` → Hurwitz →
 `riemannHypothesis_proved`) is anchored on the *classical* axioms (Hurwitz,
-`weilKernel_integrable`/`weilKernel_even`/`theta_hat_ne_zero`/`weil_galerkin_sequence`,
+`weilKernel_integrable`/`theta_hat_ne_zero`/`weil_galerkin_sequence`,
 Paley–Wiener, SPL/Landau–Widom) — these stay as axioms by
 policy (§3.1); re-bundling them adds nothing over `#print axioms`.
 

@@ -11,7 +11,7 @@ materials; clone this one (≈5 MB).
 the location cited verbatim by the article; it now holds a three-line redirect here, refreshed
 by [`scripts/publish.sh`](scripts/publish.sh).
 **Licence:** MIT — see [`LICENSE`](LICENSE).
-**Status:** build green · **`0` `sorry`** · `riemannHypothesis_proved` depends on **26 named
+**Status:** build green · **`0` `sorry`** · `riemannHypothesis_proved` depends on **22 named
 axioms + Lean's 3 base axioms** (`propext`, `Classical.choice`, `Quot.sound`) — no `sorryAx`
 anywhere in the project.
 
@@ -25,14 +25,14 @@ anywhere in the project.
 >
 > Everything on that chain that can be proved with mathlib **is** proved (Rouché's theorem,
 > the argument principle, Hurwitz's theorem, Riemann's Ξ as a Hermite–Mellin transform, the
-> Rayleigh–Ritz factor-1 bound, the finite Weil matrix, …). The remaining **26 inputs are
+> Rayleigh–Ritz factor-1 bound, the finite Weil matrix, …). The remaining **22 inputs are
 > declared as named `axiom`s**, each a classical theorem not yet available in mathlib, each
 > documented with its bibliographic reference in
 > [`lean/docs/axioms-ref.md`](lean/docs/axioms-ref.md). The logical content of the repository
-> is therefore exactly *“these 26 classical facts ⇒ RH”*, with a machine-checked proof of the
+> is therefore exactly *“these 22 classical facts ⇒ RH”*, with a machine-checked proof of the
 > implication.
 >
-> Whoever formalizes those 26 axioms in mathlib turns this into an unconditional proof; the
+> Whoever formalizes those 22 axioms in mathlib turns this into an unconditional proof; the
 > audit tooling below is designed to make that verification immediate.
 
 ---
@@ -41,7 +41,7 @@ anywhere in the project.
 
 | Path | Content |
 | --- | --- |
-| [`TRUST.md`](TRUST.md) | The trust surface in one page: what is claimed, the two-command verification, the `#print axioms` trace, and the 26 axioms with their references and article sections. |
+| [`TRUST.md`](TRUST.md) | The trust surface in one page: what is claimed, the two-command verification, the `#print axioms` trace, and the 22 axioms with their references and article sections. |
 | [`proof_en_article.pdf`](proof_en_article.pdf) | The article: the mathematical write-up, the analytic proofs of the “remaining steps”, and appendices A–O (Lean status, numerical results, scripts, correspondence). |
 | [`lean/`](lean/) | The Lean 4 project: **93 modules**, ≈ 20 100 lines, pinned toolchain and mathlib revision. Entry point `lean/RiemannHypothesis.lean`. |
 | [`lean/docs/`](lean/docs/) | Technical reference, axiom census, article ↔ file correspondence, verification notes. |
@@ -102,18 +102,18 @@ The semilocal trace formula on the adele class space `Y_S`, the Sonin space and 
 operator explain conceptually why the analytic chain works:
 `SoninSpace.lean`, `AdeleClassSpace.lean`, `LocalTraceFormula.lean`, `TraceFormula.lean`.
 
-### Where the 26 axioms sit
+### Where the 22 axioms sit
 
 | Block | # | Axioms |
 | --- | --- | --- |
 | Theorem 6.4 (three-lines + prolate constants) | 4 | `prolateGapNorm_bridge_uniform`, `prolate_hermite_rate_uniform`, `landau_widom_logistic`, `prolateEigenvalue_le_one` |
-| Stage 4 — `θ̂_λ → Ξ` bounds and bridges (`E3Convergence.lean`) | 12 | `e3_error_bound`, `error_norm_eq_L2`, `k_lam_prolate_integrable`, `k_lam_prolate_memLp2`, `khat_lam_prolate_eq_band`, `projectionCoeff_nonneg`, `weilBand_pos`, `weilBand_poly_growth`, `weilKernel_memLp2`, `theta_hat_exp_type_uniform`, `Xi_complex_exp_type`, `galerkin_gap_bridge` |
+| Stage 4 — `θ̂_λ → Ξ` bounds and bridges (`E3Convergence.lean`) | 10 | `e3_error_bound`, `error_norm_eq_L2`, `k_lam_prolate_integrable`, `k_lam_prolate_memLp2`, `khat_lam_prolate_eq_band`, `projectionCoeff_nonneg`, `weilKernel_memLp2`, `theta_hat_exp_type_uniform`, `Xi_complex_exp_type`, `galerkin_gap_bridge` |
 | `e_2b` energy/operator bounds (`E2bErrorControl.lean`) | 5 | `aOperatorNorm_le_4lam`, `weilAnsatzRaw_ne_zero`, `weilOpP_nonneg`, `weilOpP_selfadjoint_groundState`, `prolateDefect_le_fact64` |
-| Theorem 6.1 kernel / Toeplitz–Weil (`E3Convergence.lean`) | 5 | `thetaAnsatz_norm`, `weilKernel_integrable`, `weilKernel_even`, `theta_hat_ne_zero`, `weil_galerkin_sequence` |
-| **On the path of `riemannHypothesis_proved`** | **26** | plus `propext`, `Classical.choice`, `Quot.sound` |
+| Theorem 6.1 kernel / Toeplitz–Weil (`E3Convergence.lean`) | 3 | `weilKernel_integrable`, `theta_hat_ne_zero`, `weil_galerkin_sequence` |
+| **On the path of `riemannHypothesis_proved`** | **22** | plus `propext`, `Classical.choice`, `Quot.sound` |
 
 The strip version `e3_riemann_hypothesis` uses one further classical axiom,
-`xi_no_zero_outside_strip` (`Ξ` has no zero off the strip), hence the **27** named axioms of
+`xi_no_zero_outside_strip` (`Ξ` has no zero off the strip), hence the **23** named axioms of
 the audit census. Every other `axiom` declared in the sources is **off the proof path** and
 has no effect on the final statement; the full ledger is in
 [`lean/docs/axioms-full.md`](lean/docs/axioms-full.md) §3.
@@ -135,7 +135,7 @@ has no effect on the final statement; the full ledger is in
 | `θ̂_λ → Ξ` on compacts of the strip | `ThetaHatCompact` (⇒ RH **on the strip**) | `ThetaHatCompact.lean` |
 | Sonin/L² structural bricks (off the proof path) | `indicatorLp` operator-norm bound and idempotence, `fourierCLM` | `SoninL2.lean` |
 
-**Assumed (the 26 axioms).** Each is a classical theorem, not a gap in the argument:
+**Assumed (the 22 axioms).** Each is a classical theorem, not a gap in the argument:
 Weil's explicit formula (1952), Rosser–Schoenfeld (1962), Hadamard (1896) and Titchmarsh
 (1986) for the growth of `Ξ`, Slepian–Pollak (1961) and Landau–Widom (1980) for the prolate
 constants, Kato (1966) for the form ↔ operator bridge, Perron–Frobenius/Krein–Rutman for the
@@ -150,7 +150,7 @@ path; the numerical tables of Appendix B are diagnostic, not inputs; and a numbe
 historical/experimental modules (`H4_*`, `MN_*`, `C3_16t_F1_troncon.lean`, `TransferProof.lean`,
 …) are **not** imported by the entry point, hence not built by the default target.
 
-A full account of why the 26 premises are not yet formalized — and why this is a library gap,
+A full account of why the 22 premises are not yet formalized — and why this is a library gap,
 not a limitation of Lean — is in [`lean/why-conditional.md`](lean/why-conditional.md).
 
 ---
@@ -160,7 +160,7 @@ not a limitation of Lean — is in [`lean/why-conditional.md`](lean/why-conditio
 ```
 RiemanHypothesis-repo/
 ├── README.md                     ← this file
-├── TRUST.md                      ← trust surface: claim, verification, the 26 axioms
+├── TRUST.md                      ← trust surface: claim, verification, the 22 axioms
 ├── LICENSE                       ← MIT
 ├── proof_en_article.pdf          ← the article (appendices A–O)
 ├── results/README.md             ← why no computed data is versioned + Appendix B transcript
@@ -239,11 +239,11 @@ costs ≈ 20 min per module prefix (≈ 35 min for the full chain) — that is t
 Two knobs make the census usable as a regression test, and both are overridable inline:
 
 ```bash
-EXPECTED_AXIOMS="propext Classical.choice Quot.sound weilBand_pos" \
+EXPECTED_AXIOMS="propext Classical.choice Quot.sound weilKernel_integrable" \
 STRICT_AXIOM_CHECK=0 bash lean/lean-audit/run_all.sh
 ```
 
-- `EXPECTED_AXIOMS` — the accepted census (27 names: the 26 proof-path axioms plus
+- `EXPECTED_AXIOMS` — the accepted census (23 names: the 22 proof-path axioms plus
   `xi_no_zero_outside_strip`, used by the strip alias `e3_riemann_hypothesis`). Define it
   smaller and the script fails, printing exactly which axioms were unexpected.
 - `STRICT_AXIOM_CHECK` — `0` (default) tolerates the documented census; `1` restores the old

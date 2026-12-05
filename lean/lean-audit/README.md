@@ -108,9 +108,9 @@ printf 'import RiemannHypothesis\n#print axioms riemannHypothesis_proved\n' | la
 The script analyses the output and classifies each declaration in three buckets:
 - **`[OK]`**: no axiom, or only `propext`, `Classical.choice`, `Quot.sound`.
 - **`[ATTENDU]`**: foundational axioms **plus** named axioms listed in
-  `EXPECTED_AXIOMS` (`config.env`) — the 26 proof-path axioms of
+  `EXPECTED_AXIOMS` (`config.env`) — the 22 proof-path axioms of
   [`docs/axioms-ref.md`](../docs/axioms-ref.md) and `xi_no_zero_outside_strip`
-  (used by the alias `e3_riemann_hypothesis`), i.e. 27 entries. Documented
+  (used by the alias `e3_riemann_hypothesis`), i.e. 23 entries. Documented
   axioms: not an anomaly.
 - **`[ALERTE]`**: anything else — an axiom outside the census, or `sorryAx`.
   The proof is then not what it claims to be.
@@ -127,7 +127,7 @@ anomaly (or a Lean error) is detected. The script always prints the size of the
 census and how many documented axioms were actually used.
 
 > Reminder: this project is explicitly "with axioms ready": it is **normal** that
-> `riemannHypothesis_proved` depends on the 26 documented axioms. What the script
+> `riemannHypothesis_proved` depends on the 22 documented axioms. What the script
 > guarantees is that **no other** axiom appears.
 
 ### `03_leanchecker.sh`
@@ -178,7 +178,7 @@ of the repository root is necessary.
 
 Two knobs concern step 2:
 
-- `EXPECTED_AXIOMS` — the documented census (27 entries: the 26 proof-path axioms
+- `EXPECTED_AXIOMS` — the documented census (23 entries: the 22 proof-path axioms
   plus `xi_no_zero_outside_strip`). Add a name when a proof starts using a
   documented axiom; remove one when an axiom is de-axiomatised.
 - `STRICT_AXIOM_CHECK` — `0` (default) keeps the census exception, `1` restores

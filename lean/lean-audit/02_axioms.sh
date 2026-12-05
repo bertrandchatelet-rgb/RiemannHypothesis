@@ -5,7 +5,7 @@
 # Pour chaque déclaration listée, imprime ses axiomes et les classe en trois :
 #   [OK]      -> uniquement la liste blanche (propext, Classical.choice, Quot.sound)
 #   [ATTENDU] -> liste blanche + axiomes nommés du census EXPECTED_AXIOMS
-#                (les 26 du chemin de preuve + `xi_no_zero_outside_strip`,
+#                (les 22 du chemin de preuve + `xi_no_zero_outside_strip`,
 #                cf. docs/axioms-ref.md) : documentés, donc pas une anomalie
 #   [ALERTE]  -> tout le reste (axiome inconnu, `sorryAx`, ...)
 # STRICT_AXIOM_CHECK=1 (config.env ou environnement) rend anomale toute entrée

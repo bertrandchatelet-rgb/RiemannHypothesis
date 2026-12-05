@@ -367,15 +367,53 @@ axiom e3_triangle_bound :
 axiom e3_error_bound (lam α : ℝ) (hlam : 1 < lam) :
     error_norm lam ≤ Real.sqrt (excess_bound lam α)
 
-/-- **Réf.** construction de θ_x. **Trad.** `‖θ_x‖ = 1`. **Simpl.** normalisation posée -/
-axiom thetaAnsatz_norm (lam : ℝ) : ‖thetaAnsatz lam‖ = 1
+/-- **Réf.** construction de θ_x. `‖θ_x‖ = 1`. Désormais un **théorème** : `thetaAnsatz` est une
+définition normalisée (`Defs.lean`), donc plus besoin d'axiome. -/
+theorem thetaAnsatz_norm (lam : ℝ) : ‖thetaAnsatz lam‖ = 1 := by
+  classical
+  unfold thetaAnsatz
+  split_ifs with h
+  · exact weilAnsatz_norm lam
+  · rw [norm_smul]
+    have hnn : (‖thetaAnsatzRaw lam‖ : ℝ) ≠ 0 := by
+      intro h0
+      exact h (norm_eq_zero.mp h0)
+    rw [Real.norm_eq_abs, abs_inv, abs_of_nonneg (norm_nonneg _)]
+    exact inv_mul_cancel₀ hnn
 
-/-- **Réf.** A. Weil (1952). **Trad.** `L_λ = weilBand λ > 0`. **Simpl.** aucune (énoncé porté tel quel, sans affaiblissement d'hypothèse) -/
-axiom weilBand_pos (lam : ℝ) : 0 < weilBand lam
+/-- **Réf.** A. Weil (1952). `L_λ = weilBand λ > 0`. Désormais un **théorème** :
+`weilBand λ = 2 log (max λ 2)` est strictement positif pour tout `λ` réel (`max λ 2 ≥ 2 > 1`). -/
+theorem weilBand_pos (lam : ℝ) : 0 < weilBand lam := by
+  unfold weilBand
+  apply mul_pos (by norm_num : (0 : ℝ) < 2)
+  apply Real.log_pos
+  have h : (2 : ℝ) ≤ max lam 2 := le_max_right lam 2
+  linarith
 
-/-- **Réf.** A. Weil (1952) ; `L_λ = 2 log λ`. **Trad.** `√(weilBand λ) ≤ C·λ^{1/16}` éventuellement. **Simpl.** exposant `1/16` (croissance polynomiale de `√L_λ`) -/
-axiom weilBand_poly_growth :
-    ∃ C : ℝ, 0 < C ∧ ∀ᶠ lam in atTop, Real.sqrt (weilBand lam) ≤ C * lam ^ ((1 : ℝ) / 16)
+/-- **Réf.** A. Weil (1952) ; `L_λ = 2 log λ`. `√(weilBand λ) ≤ C·λ^{1/16}` éventuellement.
+Désormais un **théorème** : `log =o(λ^{1/8})` en `+∞` (`isLittleO_log_rpow_atTop`). -/
+theorem weilBand_poly_growth :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ lam in atTop, Real.sqrt (weilBand lam) ≤ C * lam ^ ((1 : ℝ) / 16) := by
+  refine ⟨1, one_pos, ?_⟩
+  have hlog : Asymptotics.IsBigOWith (1 / 2) atTop
+      (fun x : ℝ => Real.log x) (fun x : ℝ => x ^ ((1 : ℝ) / 8)) :=
+    (isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 8)).def'
+      (by norm_num : (0 : ℝ) < 1 / 2)
+  rw [Asymptotics.isBigOWith_iff] at hlog
+  filter_upwards [hlog, eventually_ge_atTop (2 : ℝ)] with x hx hx2
+  have hxpos : (0 : ℝ) < x := by linarith
+  have hlog_nonneg : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
+  have hpow_nonneg : 0 ≤ x ^ ((1 : ℝ) / 8) := Real.rpow_nonneg (le_of_lt hxpos) _
+  simp only [Real.norm_eq_abs, abs_of_nonneg hlog_nonneg, abs_of_nonneg hpow_nonneg] at hx
+  have h2 : 2 * Real.log x ≤ x ^ ((1 : ℝ) / 8) := by linarith
+  have hband : weilBand x = 2 * Real.log x := by
+    unfold weilBand
+    rw [max_eq_left (show (2 : ℝ) ≤ x from hx2)]
+  rw [hband, one_mul]
+  calc Real.sqrt (2 * Real.log x) ≤ Real.sqrt (x ^ ((1 : ℝ) / 8)) := Real.sqrt_le_sqrt h2
+    _ = x ^ ((1 : ℝ) / 16) := by
+        rw [Real.sqrt_eq_rpow, ← Real.rpow_mul (le_of_lt hxpos)]
+        norm_num
 
 /-- **Réf.** Perron (1907) / Frobenius (1912) ; Krein–Rutman, *Uspekhi Mat. Nauk* **3** (1948). **Trad.** `0 ≤ c_λ = ⟪θ_x, k_λ⟫` (alignement des minimiseurs). **Simpl.** aucune (Krein–Rutman) -/
 axiom projectionCoeff_nonneg (lam : ℝ) : 0 ≤ projectionCoeff lam
@@ -409,8 +447,11 @@ axiom error_norm_eq_L2 (lam : ℝ) (hlam : 1 < lam) :
       Real.sqrt (∫ x in Set.Icc (-(weilBand lam) / 2) (weilBand lam / 2),
         (weilKernel lam x - projectionCoeff lam * k_lam_prolate lam hlam x)^2 ∂ volume)
 
-/-- **Réf.** A. Weil (1952). **Trad.** `η_λ(−x) = η_λ(x)` (parité). **Simpl.** aucune (parité de η_λ) -/
-axiom weilKernel_even (lam : ℝ) : ∀ x : ℝ, weilKernel lam (-x) = weilKernel lam x
+/-- **Réf.** A. Weil (1952). `η_λ(−x) = η_λ(x)` (parité). Désormais un **théorème** : `weilKernel`
+est l'extension paire `x ↦ weilKernelHalf λ |x|` (définition). -/
+theorem weilKernel_even (lam : ℝ) : ∀ x : ℝ, weilKernel lam (-x) = weilKernel lam x := by
+  intro x
+  simp [weilKernel]
 
 /-- **Réf.** A. Weil (1952). **Trad.** `θ̂_λ ≠ 0`. **Simpl.** aucune (énoncé porté tel quel, sans affaiblissement d'hypothèse) -/
 axiom theta_hat_ne_zero (lam : ℝ) : theta_hat lam ≠ 0
@@ -464,12 +505,15 @@ axiom spl_khat_lam_prolate_eq_band (lam : ℝ) (hlam : 1 < lam) (z : ℂ) :
 /-- **Réf.** Perron–Frobenius / Krein–Rutman. **Trad.** `0 ≤ projectionCoeff λ` (alignement des minimiseurs). **Simpl.** ré-attribution Stage4Reduction (double, sans simplification supplémentaire) -/
 axiom pf_projectionCoeff_nonneg (lam : ℝ) : 0 ≤ projectionCoeff lam
 
-/-- **Réf.** A. Weil (1952). **Trad.** `L_λ = 2 log λ > 0`. **Simpl.** ré-attribution Stage4Reduction (double, sans simplification supplémentaire) -/
-axiom weil_band_pos (lam : ℝ) : 0 < weilBand lam
+/-- **Réf.** A. Weil (1952). `L_λ = 2 log λ > 0`. Désormais un **théorème** (`weilBand_pos`),
+ré-exposé pour `Stage4Reduction`. -/
+theorem weil_band_pos (lam : ℝ) : 0 < weilBand lam := weilBand_pos lam
 
-/-- **Réf.** A. Weil (1952). **Trad.** `√(weilBand λ) ≤ C·λ^{1/16}` éventuellement. **Simpl.** ré-attribution Stage4Reduction (double, sans simplification supplémentaire) -/
-axiom weil_band_poly_growth :
-    ∃ C : ℝ, 0 < C ∧ ∀ᶠ lam in atTop, Real.sqrt (weilBand lam) ≤ C * lam ^ ((1 : ℝ) / 16)
+/-- **Réf.** A. Weil (1952). `√(weilBand λ) ≤ C·λ^{1/16}` éventuellement. Désormais un **théorème**
+(`weilBand_poly_growth`), ré-exposé pour `Stage4Reduction`. -/
+theorem weil_band_poly_growth :
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ lam in atTop, Real.sqrt (weilBand lam) ≤ C * lam ^ ((1 : ℝ) / 16) :=
+  weilBand_poly_growth
 
 /-- **Réf.** A. Weil (1952). **Trad.** `η_λ ∈ L²([-L_λ/2, L_λ/2])`. **Simpl.** ré-attribution Stage4Reduction (double, sans simplification supplémentaire) -/
 axiom weil_kernel_memLp2 (lam : ℝ) :

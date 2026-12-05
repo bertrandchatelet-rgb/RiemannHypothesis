@@ -7,7 +7,7 @@ Lean 4 formalization of the proof strategy in
 
 **Status: build green, `0` `sorry`.** The end-to-end assembly
 `riemannHypothesis_proved` (in `RiemannHypothesis/RHFinal.lean`) is *conditional* on the
-**26 named axioms** listed in [`docs/axioms-ref.md`](docs/axioms-ref.md) — each a classical
+**22 named axioms** listed in [`docs/axioms-ref.md`](docs/axioms-ref.md) — each a classical
 theorem not yet available in mathlib — plus mathlib's three standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`). No `sorryAx` occurs anywhere in the project.
 
@@ -22,7 +22,7 @@ lean/
 ├── RiemannHypothesis/         # 93 modules (the formalization)
 ├── docs/
 │   ├── REFERENCE.md           # full technical reference (status, axiom census, mapping)
-│   └── axioms-ref.md          # the 26 axioms + `#print axioms` trace
+│   └── axioms-ref.md          # the 22 axioms + `#print axioms` trace
 └── lean-audit/                # independent audit tooling + Zulip help-wanted draft
 ```
 
@@ -59,7 +59,7 @@ lake env lean /tmp/ax.lean
 ```
 
 `#print axioms` prints the transitive closure of the axioms a theorem depends on. The
-expected output (26 named axioms + `propext`, `Classical.choice`, `Quot.sound`) and a
+expected output (22 named axioms + `propext`, `Classical.choice`, `Quot.sound`) and a
 per-axiom bibliographic reference are in [`docs/axioms-ref.md`](docs/axioms-ref.md).
 
 [`../scripts/verify_theorem.py`](../scripts/verify_theorem.py) (with the self-contained
@@ -75,7 +75,7 @@ reports `VALID` iff the probe compiles and does not depend on `sorryAx`.
 | [`docs/axioms-full.md`](docs/axioms-full.md) | Full axiom census (§3): transitive `#print axioms` closure, per-axiom references, `opaque`-object ledger, `WeilData` contract. |
 | [`docs/correspondence.md`](docs/correspondence.md) | File ↔ article correspondence table (§5). |
 | [`docs/verification.md`](docs/verification.md) | Verification tooling and the verified axiomatic state (§6). |
-| [`docs/axioms-ref.md`](docs/axioms-ref.md) | The 26 proof-path axioms: `#print axioms` trace, canonical references, and why each is irreducible. |
+| [`docs/axioms-ref.md`](docs/axioms-ref.md) | The 22 proof-path axioms: `#print axioms` trace, canonical references, and why each is irreducible. |
 | [`docs/axioms-ref.fr.md`](docs/axioms-ref.fr.md) | French original of the above (historical reference, kept as written). |
 | [`lean-audit/`](lean-audit/) | Independent audit tooling (`lake build`, `#print axioms`, `sorry` scan) and a Zulip help-wanted draft. |
 

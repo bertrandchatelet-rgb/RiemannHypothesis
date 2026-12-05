@@ -2,21 +2,21 @@
 
 > **Status:** build green · **`0` `sorry`** · no `sorryAx` anywhere in the project.
 > `riemannHypothesis_proved : RiemannHypothesis` (the standard mathlib statement) depends on
-> **26 named axioms + Lean's 3 base axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> **22 named axioms + Lean's 3 base axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## The claim, in one sentence
 
 This repository machine-checks the implication
 
-> **26 named classical statements  ⇒  `RiemannHypothesis`**
+> **22 named classical statements  ⇒  `RiemannHypothesis`**
 
 It is a **conditional** formalization — not a proof of RH from first principles, and not
 presented as one. Everything that mathlib can prove on the chain is proved (Rouché, argument
 principle, Hurwitz, `Ξ` as a Hermite–Mellin transform, the Rayleigh–Ritz bound, the finite Weil
-matrix, …). The 26 remaining inputs are declared as named `axiom`s, each a **bookmark to a
+matrix, …). The 22 remaining inputs are declared as named `axiom`s, each a **bookmark to a
 classical theorem not yet in mathlib**, each documented with its bibliographic source. The
-logical content of the repository is therefore exactly *“these 26 classical facts ⇒ RH”*, with
-a machine-checked proof of the implication. Whoever formalizes those 26 facts turns this into
+logical content of the repository is therefore exactly *“these 22 classical facts ⇒ RH”*, with
+a machine-checked proof of the implication. Whoever formalizes those 22 facts turns this into
 an unconditional proof.
 
 ## Verify it yourself
@@ -46,17 +46,16 @@ riemannHypothesis_proved depends on axioms:
   galerkin_gap_bridge, k_lam_prolate_integrable, k_lam_prolate_memLp2,
   khat_lam_prolate_eq_band, landau_widom_logistic, projectionCoeff_nonneg,
   prolateDefect_le_fact64, prolateEigenvalue_le_one, prolateGapNorm_bridge_uniform,
-  prolate_hermite_rate_uniform, propext, thetaAnsatz_norm, theta_hat_exp_type_uniform,
-  theta_hat_ne_zero, weilAnsatzRaw_ne_zero, weilBand_poly_growth, weilBand_pos,
-  weilKernel_even, weilKernel_integrable, weilKernel_memLp2, weilOpP_nonneg,
+  prolate_hermite_rate_uniform, propext, theta_hat_exp_type_uniform, theta_hat_ne_zero,
+  weilAnsatzRaw_ne_zero, weilKernel_integrable, weilKernel_memLp2, weilOpP_nonneg,
   weilOpP_selfadjoint_groundState, weil_galerkin_sequence, Classical.choice, Quot.sound]
 ```
 
-i.e. **26 non-standard axioms** + the 3 base logical constants.
+i.e. **22 non-standard axioms** + the 3 base logical constants.
 
-## The 26 axioms — the whole trust surface
+## The 22 axioms — the whole trust surface
 
-All 26 are declared in [`lean/RiemannHypothesis/Axioms.lean`](lean/RiemannHypothesis/Axioms.lean).
+All 22 are declared in [`lean/RiemannHypothesis/Axioms.lean`](lean/RiemannHypothesis/Axioms.lean).
 The table below is condensed; the full docstring for each (`**Trad.**` targeted statement,
 `**Réf.**` source, `**Simpl.**` hypotheses) is in
 [`lean/docs/axioms-ref.md`](lean/docs/axioms-ref.md). The ~95 *other* `axiom` declarations in
@@ -72,7 +71,7 @@ here — see the ledger in [`lean/docs/axioms-full.md`](lean/docs/axioms-full.md
 | 3 | `landau_widom_logistic` | logistic profile `1 − λ_n = (1 + e^{−π(n−2c/π)})^{−1}(1+o(1))` | Landau–Widom 1980 |
 | 4 | `prolateEigenvalue_le_one` | `λ_n(c) ≤ 1` (contraction of the concentration operator) | Slepian–Pollak 1961, Thm 6.3 |
 
-### Stage 4 — `θ̂_λ → Ξ` bounds and bridges (12 axioms) · article §6.5–6.6
+### Stage 4 — `θ̂_λ → Ξ` bounds and bridges (10 axioms) · article §6.5–6.6
 
 | # | Axiom | Statement (condensed) | Source |
 | --- | --- | --- | --- |
@@ -82,32 +81,28 @@ here — see the ledger in [`lean/docs/axioms-full.md`](lean/docs/axioms-full.md
 | 8 | `k_lam_prolate_memLp2` | `k_λ ∈ L²` | Slepian–Pollak / Landau–Widom |
 | 9 | `khat_lam_prolate_eq_band` | `k̂_λ` equals its FT on the band | Slepian–Pollak / Landau–Widom |
 | 10 | `projectionCoeff_nonneg` | `0 ≤ c_λ = ⟪θ_x, k_λ⟫` | Perron–Frobenius / Krein–Rutman |
-| 11 | `weilBand_pos` | `L_λ = weilBand λ > 0` | Weil 1952 |
-| 12 | `weilBand_poly_growth` | `√(weilBand λ) ≤ C·λ^{1/16}` | Weil 1952 |
-| 13 | `weilKernel_memLp2` | `η_λ ∈ L²([−L_λ/2, L_λ/2])` | Weil 1952 |
-| 14 | `theta_hat_exp_type_uniform` | uniform exponential type of the family `θ̂_λ` | Paley–Wiener 1934 + Weil |
-| 15 | `Xi_complex_exp_type` | `‖Ξ(z)‖ ≤ M·e^{τ|ℑz|}` (ξ of order 1) | Hadamard 1896 / Titchmarsh §2.12 |
-| 16 | `galerkin_gap_bridge` | `finiteGap λ ≤ spectralGap λ` | Kato (KLMN) + Krein |
+| 11 | `weilKernel_memLp2` | `η_λ ∈ L²([−L_λ/2, L_λ/2])` | Weil 1952 |
+| 12 | `theta_hat_exp_type_uniform` | uniform exponential type of the family `θ̂_λ` | Paley–Wiener 1934 + Weil |
+| 13 | `Xi_complex_exp_type` | `‖Ξ(z)‖ ≤ M·e^{τ|ℑz|}` (ξ of order 1) | Hadamard 1896 / Titchmarsh §2.12 |
+| 14 | `galerkin_gap_bridge` | `finiteGap λ ≤ spectralGap λ` | Kato (KLMN) + Krein |
 
 ### `e_2b` — energy / operator bounds (5 axioms) · article §6.4 / §6.6
 
 | # | Axiom | Statement (condensed) | Source |
 | --- | --- | --- | --- |
-| 17 | `aOperatorNorm_le_4lam` | `‖A_λ‖ ≤ 4λ` | Weil 1952 + Rosser–Schoenfeld 1962 + von Mangoldt 1895 |
-| 18 | `weilAnsatzRaw_ne_zero` | `weilAnsatz λ ≠ 0` | article §7.1 eq. (9) / Slepian–Pollak 1961 |
-| 19 | `weilOpP_nonneg` | `P_λ ≥ 0` (Weil positivity criterion) | Weil 1952 |
-| 20 | `weilOpP_selfadjoint_groundState` | `P_λ` self-adjoint, annihilates the ground state | Kato 1966, Ch. VI |
-| 21 | `prolateDefect_le_fact64` | `‖k_λ − k‖² ≤ c²·λ^{−1−2α}(1−2α)^{−2}` | Plancherel + Fact 6.4 |
+| 15 | `aOperatorNorm_le_4lam` | `‖A_λ‖ ≤ 4λ` | Weil 1952 + Rosser–Schoenfeld 1962 + von Mangoldt 1895 |
+| 16 | `weilAnsatzRaw_ne_zero` | `weilAnsatz λ ≠ 0` | article §7.1 eq. (9) / Slepian–Pollak 1961 |
+| 17 | `weilOpP_nonneg` | `P_λ ≥ 0` (Weil positivity criterion) | Weil 1952 |
+| 18 | `weilOpP_selfadjoint_groundState` | `P_λ` self-adjoint, annihilates the ground state | Kato 1966, Ch. VI |
+| 19 | `prolateDefect_le_fact64` | `‖k_λ − k‖² ≤ c²·λ^{−1−2α}(1−2α)^{−2}` | Plancherel + Fact 6.4 |
 
-### Theorem 6.1 — Toeplitz–Weil kernel (5 axioms) · article §2 / §4.1
+### Theorem 6.1 — Toeplitz–Weil kernel (3 axioms) · article §2 / §4.1
 
 | # | Axiom | Statement (condensed) | Source |
 | --- | --- | --- | --- |
-| 22 | `thetaAnsatz_norm` | `‖θ_x‖ = 1` | project-internal construction |
-| 23 | `weilKernel_integrable` | `η_λ` integrable on `[−L_λ/2, L_λ/2]` | Weil 1952 |
-| 24 | `weilKernel_even` | `η_λ(−x) = η_λ(x)` | Weil 1952 |
-| 25 | `theta_hat_ne_zero` | `θ̂_λ ≠ 0` | Weil 1952 |
-| 26 | `weil_galerkin_sequence` | ∃ sequence of entire functions with real zeros → `θ̂_λ` | spectral projectors + Weierstrass/Morera |
+| 20 | `weilKernel_integrable` | `η_λ` integrable on `[−L_λ/2, L_λ/2]` | Weil 1952 |
+| 21 | `theta_hat_ne_zero` | `θ̂_λ ≠ 0` | Weil 1952 |
+| 22 | `weil_galerkin_sequence` | ∃ sequence of entire functions with real zeros → `θ̂_λ` | spectral projectors + Weierstrass/Morera |
 
 > The article sections above are **block-level**, read off the file ↔ article mapping in
 > [`lean/docs/correspondence.md`](lean/docs/correspondence.md); they pin where each *group* of
@@ -122,7 +117,7 @@ here — see the ledger in [`lean/docs/axioms-full.md`](lean/docs/axioms-full.md
 3. **It is really on the path** — the `#print axioms` trace above is the machine-checked
    ground truth that nothing *else* is assumed, and that `sorryAx` is absent.
 
-The strip alias `e3_riemann_hypothesis` additionally uses `xi_no_zero_outside_strip` (27th
+The strip alias `e3_riemann_hypothesis` additionally uses `xi_no_zero_outside_strip` (23rd
 named axiom of the census); it is not on the path of `riemannHypothesis_proved`.
 
 ## Full audit (one command)

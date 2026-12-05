@@ -77,16 +77,34 @@ noncomputable def excess (lam : ℝ) : ℝ := positiveEnergy lam - minPositiveEn
 
 noncomputable def aOperatorNorm (lam : ℝ) : ℝ := ‖weilOpA lam‖
 
-opaque weilBand (lam : ℝ) : ℝ
+/-- The Weil band `L_λ = 2 log λ`, regularly clamped below `λ = 2` so that it is strictly
+positive for **every** real `λ` (the article only uses `λ > 1`, and `L_λ = 2 log λ` holds for
+`λ ≥ 2`). Making this a concrete definition turns the former axioms `weilBand_pos` /
+`weilBand_poly_growth` into theorems. -/
+noncomputable def weilBand (lam : ℝ) : ℝ := 2 * Real.log (max lam 2)
 
-opaque weilKernel (lam : ℝ) : ℝ → ℝ
+/-- Raw half-kernel of `η_λ` restricted to `x ≥ 0`; the full kernel is its even extension. -/
+noncomputable opaque weilKernelHalf (lam : ℝ) : ℝ → ℝ
+
+/-- The Weil kernel `η_λ`, made **even by construction**: `weilKernel λ x = weilKernelHalf λ |x|`.
+This turns the former axiom `weilKernel_even` into a definitional theorem. -/
+noncomputable def weilKernel (lam : ℝ) : ℝ → ℝ := fun x => weilKernelHalf lam |x|
 
 noncomputable def theta_hat (lam : ℝ) (z : ℂ) : ℂ :=
   ∫ x in Set.Icc (-(weilBand lam) / 2) (weilBand lam / 2),
     Complex.ofReal (weilKernel lam x) *
       Complex.exp ((2 : ℂ) * Complex.ofReal π * Complex.I * z * Complex.ofReal x) ∂ volume
 
-noncomputable opaque thetaAnsatz (lam : ℝ) : L2even
+/-- Raw ansatz `θ_x` (before unit normalisation). -/
+noncomputable opaque thetaAnsatzRaw (lam : ℝ) : L2even
+
+/-- The unit ansatz `θ_x`: the normalised raw ansatz, with a fallback to the already-unit
+`weilAnsatz λ` in the degenerate case `thetaAnsatzRaw λ = 0`. This turns the former axiom
+`thetaAnsatz_norm` into a theorem (using the already-proven `weilAnsatz_norm`). -/
+noncomputable def thetaAnsatz (lam : ℝ) : L2even := by
+  classical
+  exact if thetaAnsatzRaw lam = 0 then weilAnsatz lam
+    else (‖thetaAnsatzRaw lam‖ : ℝ)⁻¹ • thetaAnsatzRaw lam
 
 noncomputable def projectionCoeff (lam : ℝ) : ℝ := ⟪thetaAnsatz lam, weilAnsatz lam⟫
 
