@@ -87,7 +87,7 @@ Les matériaux sont publiés à **deux endroits**, sans duplication :
 | Destination | Rôle |
 | --- | --- |
 | [`bertrandchatelet-rgb/RiemannHypothesis`](https://github.com/bertrandchatelet-rgb/RiemannHypothesis) | maison principale : le projet occupe la racine, un `git clone` de ≈5 Mo suffit |
-| `RiemanHypothesis/` de [`bertrandchatelet-rgb/ia`](https://github.com/bertrandchatelet-rgb/ia) | renvoi de trois lignes vers le dépôt ci-dessus — c'est l'URL citée verbatim par l'annexe D de l'article |
+| `RiemanHypothesis/` de [`bertrandchatelet-rgb/ia`](https://github.com/bertrandchatelet-rgb/ia) | renvoi de trois lignes vers le dépôt ci-dessus — c'était l'URL citée par les versions antérieures de l'annexe D de l'article (l'article pointe désormais vers le dépôt ci-dessus) |
 
 `ia` héberge aussi trois projets sans rapport (cancer du colon, etc.) et pèse ≈68 Mo : d'où le
 dépôt dédié. Le renvoi reste nécessaire parce que l'annexe D du PDF cite l'URL exacte de ce

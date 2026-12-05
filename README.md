@@ -6,10 +6,10 @@
 **Article:** [`proof_en_article.pdf`](proof_en_article.pdf) — *The Connes approach to the
 Riemann Hypothesis: a conditional reduction to the real-zeros theorem*
 **Repository:** <https://github.com/bertrandchatelet-rgb/RiemannHypothesis> — the home of these
-materials; clone this one (≈5 MB).
-**Appendix D link:** <https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis> —
-the location cited verbatim by the article; it now holds a three-line redirect here, refreshed
-by [`scripts/publish.sh`](scripts/publish.sh).
+materials; clone this one (≈5 MB). This is the location cited by Appendix D of the article.
+**Legacy link:** <https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis> —
+the address printed by earlier versions of the article; that directory still holds a three-line
+redirect here, refreshed by [`scripts/publish.sh`](scripts/publish.sh).
 **Licence:** MIT — see [`LICENSE`](LICENSE).
 **Status:** build green · **`0` `sorry`** · `riemannHypothesis_proved` depends on **22 named
 axioms + Lean's 3 base axioms** (`propext`, `Classical.choice`, `Quot.sound`) — no `sorryAx`
@@ -288,9 +288,10 @@ none of them.
 - The article (Appendix C) refers to its scripts as living in `connes/`, the author's working
   directory. In this repository they are under `scripts/numeric/`, byte-identical copies
   (SHA-256 prefixes listed in [`scripts/numeric/README.md`](scripts/numeric/README.md)).
-- The article (Appendix D) points to `https://github.com/bertrandchatelet-rgb/ia/tree/main/RiemanHypothesis`.
-  That directory now holds a single three-line `README.md` redirecting here: the cited link keeps
-  resolving, but the materials are not duplicated. `scripts/publish.sh` pushes this repository and
+- The article (Appendix D) points to `https://github.com/bertrandchatelet-rgb/RiemannHypothesis`
+  (this repository). The legacy directory `ia/tree/main/RiemanHypothesis`, cited by earlier
+  versions of the article, still holds a single three-line `README.md` redirecting here: that link
+  keeps resolving, but the materials are not duplicated. `scripts/publish.sh` pushes this repository and
   refreshes that redirect in one run, then fails unless the redirect is the only file left in the
   directory — so the cited URL cannot drift. `ia` also hosts three unrelated projects, which is
   exactly why these materials moved to their own repository: a reader who only cares about the

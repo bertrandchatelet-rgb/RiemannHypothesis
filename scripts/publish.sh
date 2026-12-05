@@ -155,8 +155,8 @@ now lives in its own repository:
 
 <${PROJECT_URL}>
 
-This directory exists only so that the URL cited in Appendix D of the article keeps resolving;
-everything needed to build, verify and read the proof is over there.
+This directory exists only so that the URL cited in Appendix D of earlier versions of the
+article keeps resolving; everything needed to build, verify and read the proof is over there.
 EOF
 
 git -C "$WORK" add -A -- "$SUBDIR"
