@@ -65,7 +65,7 @@ each block — none of them is a new mathematical difficulty):
 
 The references below come from the `**Réf.**` docstrings of
 [`RiemannHypothesis/Axioms.lean`](../RiemannHypothesis/Axioms.lean) (the file that
-centralises the 121 axioms). Each entry gives the statement targeted by the axiom
+centralises the 115 axioms). Each entry gives the statement targeted by the axiom
 (`**Trad.**`) and the **source of the theorem it retains**, with a hyperlink when the
 source is online.
 

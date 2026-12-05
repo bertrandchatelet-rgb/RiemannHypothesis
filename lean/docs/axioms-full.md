@@ -35,9 +35,8 @@ imports `Parity.lean` and uses `Parity.theta_hat_even` / `Parity.Xi_complex_even
  k_lam_prolate_integrable, k_lam_prolate_memLp2, khat_lam_prolate_eq_band,
  landau_widom_logistic, projectionCoeff_nonneg, prolateDefect_le_fact64,
  prolateEigenvalue_le_one, prolateGapNorm_bridge_uniform,
- prolate_hermite_rate_uniform, propext,
- theta_hat_exp_type_uniform, theta_hat_ne_zero, weilAnsatzRaw_ne_zero,
- weilKernel_integrable,
+ prolate_hermite_rate_uniform, propext, theta_hat_exp_type_uniform,
+ theta_hat_ne_zero, weilAnsatzRaw_ne_zero, weilKernel_integrable,
  weilKernel_memLp2, weilOpP_nonneg, weilOpP_selfadjoint_groundState,
  weil_galerkin_sequence, Classical.choice, Quot.sound]
 
@@ -96,8 +95,8 @@ Distribution by file: `E3Convergence.lean` 12, `E2bErrorControl.lean` 6,
 `e3_riemann_hypothesis` (the 22 + `xi_no_zero_outside_strip`).
 
 
-**❌ OFF the proof path** — the compiled library declares **105** `axiom`s
-(the `grep -rn '^axiom ' RiemannHypothesis/*.lean` census returns 106 lines; one of them is a
+**❌ OFF the proof path** — the compiled library declares **115** `axiom`s
+(the `grep -rn '^axiom ' RiemannHypothesis/*.lean` census returns 116 lines; one of them is a
 prose line of the comment block in `PoissonH.lean` that records the *deletion* of
 `fact64_hard_truncation_rate`). The additions over the previous revision are the three
 `DirichletLevy.lean` axioms (`digamma_quarter`,
@@ -105,7 +104,7 @@ prose line of the comment block in `PoissonH.lean` that records the *deletion* o
 `DirichletLevySpectrum.lean` axiom (`dirichletLevy_exponent_tendsto_top`, see below);
 the two `ThetaHatConvergence.lean` parity axioms documented in the previous revision have been
 **removed** (the file now uses the proved `Parity.theta_hat_even` / `Parity.Xi_complex_even`, and
-declares no axiom). **79** of the 105 are absent from the
+declares no axiom). **93** of the 115 are absent from the
 `#print axioms riemannHypothesis_proved` trace, so they have no effect on the final statement
 (dead code for the proof path). Grouped by declaring file :
 
@@ -114,7 +113,7 @@ declares no axiom). **79** of the 105 are absent from the
 | `SlepianPollakLandau.lean`        | `slepian_pollak_landau_gap`, `slepian1978_gap_double_exp`, `paley_wiener_type` |
 | `E2bErrorControl.lean`            | `spectral_gap_uniform` (consumed only by the off-path `e2b_assembly_bound`) |
 | `E3Convergence.lean`              | `thetaAnsatz_eq_weilKernel`, `weilAnsatz_eq_k_lam_prolate`, `e3_triangle_bound`<br>(the latter is the former false universal-constant triangle axiom, no longer consumed by the<br>final theorem — replaced by the proved `e3_triangle_bound_corrected`); the six bridge axioms<br>`error_norm_eq_L2`, `khat_lam_prolate_eq_band`, `k_lam_prolate_integrable`,<br>`k_lam_prolate_memLp2`, `projectionCoeff_nonneg`, `weilKernel_memLp2` are now **on** the path<br>(see the census above); the parity `weilKernel_even` and the band axioms `weilBand_pos` /<br>`weilBand_poly_growth` are now **theorems** (S-tier removal) |
-| `RHFinal.lean`                    | `xi_no_zero_outside_strip` (used by `e3_riemann_hypothesis`, not by the final<br>unrestricted statement — this is the 27th axiom of the strip trace) |
+| `RHFinal.lean`                    | `xi_no_zero_outside_strip` (used by `e3_riemann_hypothesis`, not by the final<br>unrestricted statement — this is the 23rd axiom of the strip trace) |
 | `Fact63.lean`                     | `prolate_eigenvalue_pos`, `prolate_eigenvalue_lt_one`, `prolate_eigenvalue_simple`,<br>`prolate_eigenvalue_strict_decreasing`, `prolate_eigenvalue_tendsto_zero`,<br>`prolateWaveFunction_even` |
 | `Fact63Contraction.lean`          | `concentration_operator_contractive`, `hermite_combination_bessel` (consumed by the<br>de-axiomatised **theorem** `prolate_eigenvalue_le_one`, off the path) |
 | `WeylCertification.lean`          | `weyl_gap`, `diagonal_gap_lower`, `offdiag_norm_upper`, `certified_gap_pos`,<br>`projectedEigenvalue_zero`, `projectedEigenvalue_one`, `cauchy_interlacing`,<br>`mellinProjector_symmetric`, `mellinProjector_idempotent` |
@@ -130,7 +129,7 @@ declares no axiom). **79** of the 105 are absent from the
 | `Cible.lean` (not imported)       | the 12 `cible_*` axioms (`cible_facteur_lambda`, `cible_normalisation_2pilambda`,<br>`cible_coupe_pilambda`, `cible_bornes_queue`, `cible_borne_echelle_non_mesuree`,<br>`cible_borne_exposant_non_couverte` + their `_admise` counterparts) |
 | `OlverJ3_LQ2.lean` (not imported) | `zetaEvan`, `psiVar`, `rhoConn`, `GammaConn`, `edgeFactor`, `Mprim`, `TV`, `PsiBar`,<br>`Kamp`, `kamp_decomp`, `tv_ratio_le_one`, `mprim_val`, `gamma_airy_envelope` |
 
-Of these 79, **23 are declared but never referenced again** anywhere in the sources (nothing at all
+Of these 93, **23 are declared but never referenced again** anywhere in the sources (nothing at all
 depends on them): `arithmeticFrobenius`, `arithmetic_riemann_roch`, `certified_gap_pos`,
 `divisorClass`, `e3_triangle_bound` (the former false triangle axiom, now superseded by the proved
 `e3_triangle_bound_corrected`), `fejer_integral_identity`, `fejer_riesz_factorization_from_roots`,
@@ -208,7 +207,7 @@ former Theorem 6.2 axiom is gone: it is now proved in `Fact62Fourier.lean`; the 
 
 
 > 🧾 **Code-side audit files** (imported by the entry point, so `lake build` re-checks them and
-> reproduces these traces) : `RiemannHypothesis/Axioms.lean` is the **single home of all 121
+> reproduces these traces) : `RiemannHypothesis/Axioms.lean` is the **single home of all 115
 > `axiom`s** (each with its exact reference, natural-language translation, and hypothesis
 > simplifications), and `RiemannHypothesis/Defs.lean` holds every project-local object they
 > reference. The theory files `import RiemannHypothesis.Axioms` and keep only their theorems.

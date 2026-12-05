@@ -72,7 +72,7 @@ lean/
     ├── Parity.lean                    # Ξ and θ̂_λ are even (functional equation + change of variables)
     ├── ThetaHatCompact.lean           # θ̂_λ → Ξ on compacts of the strip + RH on the strip (0 sorry)
     ├── RHFinal.lean                   # final assembly : e3_riemann_hypothesis + riemannHypothesis_proved
-    ├── Axioms.lean                     # single home of all 121 axioms (each with reference + traduction + simplifications docstring)
+    ├── Axioms.lean                     # single home of all 115 axioms (each with reference + traduction + simplifications docstring)
     ├── Defs.lean                       # base module: all project-local objects referenced by the axioms
     ├── Verification.lean               # final theorem + #print axioms trace (no sorry)
     # ── Trace formula (spectral ↔ zeros) ───────────────────────────────
@@ -244,7 +244,7 @@ consolidated here.)
 | `prolateEigenvalue_le_one` (axiom, **on the<br>proof path**)                                                              | **S-P-L 1961 / Theorem 6.3**<br>(prolate eigenvalue `λ₀(c) < 1`)                                             | contraction `‖K_c‖ ≤ 1` ; a<br>de-axiomatised theorem `prolate_eigenvalue_le_one`<br>also exists (`Fact63Contraction.lean`, from<br>`concentration_operator_contractive` +<br>`hermite_combination_bessel`), but it is **off** the<br>path — the proof still uses the axiom |
 | `galerkin_gap_bridge`                                                                                                     | **KLMN + Krein** (finite ↠<br>continuous Galerkin gap)                                                       | `finiteGap ≤ spectralGap` + Kato VI |
 | `Xi_complex_exp_type`                                                                                                     | **Hadamard (1896) / Titchmarsh §2.12**<br>(classical growth of `ξ`)                                          | order 1 growth of `ξ` on vertical strips<br>(reduction module<br>`XiComplexExpTypeReduction.lean`) |
-| `e3_error_bound`,<br>`theta_hat_exp_type_uniform`<br>(+ the eight<br>corrected-triangle bridge axioms now on<br>the path) | **A. Weil (1952) + Paley–Wiener (1934)**<br>(uniform Paley–Wiener type ;<br>variational bound `sin²∠ ≤ Δ/δ`) | the `L²`/triangle bounds are<br>proved (`e3_triangle_bound_corrected`,<br>`theta_hat_paley_wiener_uniform`) ; the<br>λ-dependent assembly<br>`e3_assembly_bound_real_axis` is now<br>**proved** (the former false<br>`e3_assembly_uniform` is **deleted** and<br>the old axiom `e3_triangle_bound` is off<br>the path) |
+| `e3_error_bound`,<br>`theta_hat_exp_type_uniform`<br>(+ the six<br>corrected-triangle bridge axioms now on<br>the path; the former Weil-band axioms<br>`weilBand_pos` / `weilBand_poly_growth`<br>are now theorems) | **A. Weil (1952) + Paley–Wiener (1934)**<br>(uniform Paley–Wiener type ;<br>variational bound `sin²∠ ≤ Δ/δ`) | the `L²`/triangle bounds are<br>proved (`e3_triangle_bound_corrected`,<br>`theta_hat_paley_wiener_uniform`) ; the<br>λ-dependent assembly<br>`e3_assembly_bound_real_axis` is now<br>**proved** (the former false<br>`e3_assembly_uniform` is **deleted** and<br>the old axiom `e3_triangle_bound` is off<br>the path) |
 
 > ⚠️ These notes prove the elementary part **on paper**, not in Lean. The deep
 > inputs (Weil explicit formula, S-P-L 1961, Landau–Widom 1980) remain the true
@@ -294,9 +294,10 @@ full `paley_wiener_type` with `Ξ` is **not** a Paley–Wiener statement (Ξ is 
 
 ### 2.5 📝 Re-attribution modules (compiled in Lean, 0 `sorry`) 
 
-Following the pattern of `DirichletLevyReduction.lean`, the twelve axioms that cited
+Following the pattern of `DirichletLevyReduction.lean`, the ten axioms that cited
 *only* the Letter (arXiv:2602.04022) — `aOperatorNorm_le_4lam`, `Xi_complex_exp_type`,
-and the ten Stage-4 bridges — were **re-attributed to pre-Letter references**. This is
+and the eight Stage-4 bridges — were **re-attributed to pre-Letter references** (the two
+former Weil-band axioms `weilBand_pos` / `weilBand_poly_growth` are now theorems). This is
 **documentary/formal** (each bridge re-declared as a classical external axiom, then
 re-exposed as a theorem `…_reduced`), **not** a de-axiomatization: the underlying
 objects remain `opaque`, so `#print axioms` on these theorems shows only the external
@@ -307,7 +308,7 @@ explicit formula is formalized.
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `XiComplexExpTypeReduction.lean` | `xi_growth_of_exp_type` (Hadamard 1896 / Titchmarsh §2.12) ⟹ `Xi_complex_exp_type_reduced` |
 | `AOperatorNormReduction.lean`    | `operatorNorm_le_symbol_sup` + `weil_symbol_bound_le_4lam` (Weil 1952 + Rosser–Schoenfeld 1962 + von Mangoldt 1895) ⟹ `aOperatorNorm_le_4lam_reduced` |
-| `Stage4Reduction.lean`           | ten external bridges (Weil 1952 / S-P-L 1961 / Landau–Widom 1980 / Kato 1966 / Perron–Frobenius–Krein–Rutman / Paley–Wiener 1934) ⟹ the ten `…_reduced` Stage-4 theorems |
+| `Stage4Reduction.lean`           | eight genuine external bridges (Weil 1952 / S-P-L 1961 / Landau–Widom 1980 / Kato 1966 / Perron–Frobenius–Krein–Rutman / Paley–Wiener 1934) ⟹ the corresponding `…_reduced` Stage-4 theorems (the module also carries `weilBand_pos_reduced` / `weilBand_poly_growth_reduced`, now derived from theorems) |
 
 The honest bottleneck for a *real* de-axiomatization of `aOperatorNorm_le_4lam` is
 the **Weil explicit formula**; its formalization is blocked by a **library gap** (the
@@ -343,6 +344,12 @@ transform of the cosine, (B2) the Gauss digamma series, and (B3) the Stirling di
 asymptotic — a special-functions library gap, not a deep mathematical one.
 
 ## 3. Dependency axioms
+
+> 🆕 **Current proof path: 22 named axioms.** After the 2026-12-05 *S-tier removal*, the
+> four former “`S`”-tier axioms `weilBand_pos`, `weilBand_poly_growth`, `thetaAnsatz_norm`
+> and `weilKernel_even` are **theorems**, so `riemannHypothesis_proved` now rests on
+> **22** non-base axioms (`e3_riemann_hypothesis` on the strip uses 23, adding
+> `xi_no_zero_outside_strip`). Earlier sections that quote 26/27 describe the pre-removal state.
 
 > Full census — transitive `#print axioms` closure, per-axiom references, `opaque`-object
 > ledger and the `WeilData` contract — in **[axioms-full.md](axioms-full.md)**.

@@ -73,7 +73,7 @@ constantes logiques de Lean et ne sont pas traités ici.
 
 Les références ci-dessous proviennent des docstrings `**Réf.**` de
 [`RiemannHypothesis/Axioms.lean`](../RiemannHypothesis/Axioms.lean) (fichier qui
-centralise les 121 axiomes). Chaque entrée donne l'énoncé visé par l'axiome
+centralise les 115 axiomes). Chaque entrée donne l'énoncé visé par l'axiome
 (`**Trad.**`) et la **source du théorème qu'il retient**, avec un lien
 hypertexte quand la source est en ligne.
 
