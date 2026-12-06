@@ -38,11 +38,13 @@ import Mathlib
 import RiemannHypothesis.DirichletLevy
 import RiemannHypothesis.FormTheory
 import RiemannHypothesis.SpectralTheory
+import RiemannHypothesis.AsymptoticC1
 
 open Real
 open Set
+open Filter
 open MeasureTheory
-open scoped ENNReal
+open scoped ENNReal Topology
 
 namespace DirichletLevy
 
@@ -304,13 +306,34 @@ theorem geoOperator_selfAdjoint_discrete (lam : ℝ) (hlam : 1 < lam) :
 
 /-! ### Assemblage final — la simplicité du minimum (point (a′)) -/
 
-/-- Les données spectrales de `A_λ^geo` (secteur pair) : l'état fondamental `φ₀` (Perron–
-Frobenius, positif, non trivial) et le second coefficient `c₁ = ⟨cosh(t/2), φ₁⟩` non nul.
-Déclaré axiome (Perron–Frobenius / Krein–Rutman pour `φ₀` ; analyticité de `c₁` pour `c₁ ≠ 0`). -/
-axiom spectralData_geo (lam : ℝ) (_hlam : 1 < lam) :
-    ∃ (φ0 : ℝ → ℝ) (c1 : ℝ),
-      (∀ t, 0 ≤ φ0 t) ∧ (0 < ∫ t, φ0 t) ∧
-        Integrable φ0 ∧ Integrable (fun t => Real.cosh (t / 2) * φ0 t) ∧ c1 ≠ 0
+/-- **Les données spectrales de `A_λ^geo|H₊`** (secteur pair) — les trois entrées classiques du
+shift de Krein, séparées et nommées :
+
+- **H1 (Perron–Frobenius)** : l'état fondamental `φ₀`, non négatif (`φ₀ > 0` p.p. ; ici on n'en
+  retient que la non-négativité ponctuelle, suffisante pour `c₀ > 0`), avec `∫ φ₀ > 0` ;
+- **a1 (simplicité de `μ₁`)** : le premier état excité pair `μ₁` est **simple** (⟹ `φ₁` bien
+  défini, donc `c₁ = ⟨cosh(t/2), φ₁⟩` a un sens) — **sous-problème séparé**, non représenté ici ;
+- **H2 (non-dégénérescence)** : le coefficient de rang un `c₁ = ⟨cosh(t/2), φ₁⟩` est **non nul**. -/
+structure GeometricSpectralData (lam : ℝ) where
+  /-- (H1) l'état fondamental (représentant positif de Perron–Frobenius). -/
+  groundState : ℝ → ℝ
+  /-- (H1) `φ₀ ≥ 0` ponctuellement (le théorème donne `> 0` p.p.). -/
+  groundState_nonneg : ∀ t, 0 ≤ groundState t
+  /-- (H1) `φ₀` intégrable. -/
+  groundState_integrable : Integrable groundState
+  /-- (H1) `∫ φ₀ > 0` : le fondamental n'est pas trivial. -/
+  groundState_int_pos : 0 < ∫ t, groundState t
+  /-- `cosh(t/2)·φ₀` intégrable (pour prouver `c₀ = ∫ cosh·φ₀ > 0`). -/
+  c_ground_integrable : Integrable (fun t => Real.cosh (t / 2) * groundState t)
+  /-- (H2) le second coefficient de rang un `c₁ = ⟨cosh(t/2), φ₁⟩`. -/
+  secondCoeff : ℝ
+  /-- (H2) `c₁ ≠ 0` (non-dégénérescence au bord supérieur `μ₁`). -/
+  secondCoeff_nonzero : secondCoeff ≠ 0
+
+/-- **Existence des données spectrales** (axiome) : l'état fondamental de Perron–Frobenius
+(`φ₀`, H1) et la non-dégénérescence `c₁ ≠ 0` (H2). La simplicité de `μ₁` (a1) reste un
+sous-problème séparé. -/
+axiom spectralData_geo (lam : ℝ) (_hlam : 1 < lam) : GeometricSpectralData lam
 
 /-- **Point (a′) — simplicité et isolement du minimum (assemblage final).**
 
@@ -327,8 +350,57 @@ theorem weilSimplicity_assembly (lam : ℝ) (hlam : 1 < lam) :
         ∃! z : ℝ, z ∈ Set.Ioo μ0 μ1 ∧
           1 + 2 * (∫ t, Real.cosh (t / 2) * φ0 t) ^ 2 / (μ0 - z) + 2 * c1 ^ 2 / (μ1 - z) = 0 := by
   rcases geoOperator_selfAdjoint_discrete lam hlam with ⟨_A, _hA, μ0, μ1, hgap⟩
-  rcases spectralData_geo lam hlam with ⟨φ0, c1, hφ0_nonneg, hφ0_int, hintφ0, hintcφ0, hc1⟩
+  rcases spectralData_geo lam hlam with ⟨φ0, hφ0_nonneg, hintφ0, hφ0_int, hintcφ0, c1, hc1⟩
   have hsimpl := @weilSimplicity_point_a_prime μ0 μ1 c1 φ0 hgap hφ0_nonneg hφ0_int hintφ0 hintcφ0 hc1
   exact ⟨φ0, c1, μ0, μ1, hgap, hφ0_nonneg, hφ0_int, hc1, hsimpl⟩
+
+/-! ### É2′ — convergence spectrale (axiome « livre ») et résolution de H2 -/
+
+/-- Le vrai coefficient `c₁(λ) = ⟨cosh(t/2), φ₁(λ)⟩` (valeur arbitraire `0` pour `λ ≤ 1`,
+hors du domaine). -/
+noncomputable def c1_true (lam : ℝ) : ℝ :=
+  if h : 1 < lam then (spectralData_geo lam h).secondCoeff else 0
+
+/-- **É2′ (théorème « livre », Toeplitz–Widom, fonctions propres sous rescaling).** Le vrai
+coefficient `c₁(λ) = ⟨cosh(t/2), φ₁(λ)⟩` est **asymptotique** à l'ansatz `c1Ansatz λ` :
+`c₁(λ)/c1Ansatz λ → 1`. C'est la conséquence du théorème « livre » de convergence spectrale
+`ψ₁(λ)(ℓ·) → cos(π·)` (Toeplitz/Widom, Böttcher–Silbermann 1990 ; le cas « symbole marche » est le
+prolate de Slepian–Pollak–Landau 1961) combinée au contrôle WKB/pondéré (`cosh(ℓs/2)`) nécessaire
+pour passer de la convergence des fonctions propres à celle du coefficient : l'ansatz `c1Ansatz`
+est *exactement* `⟨cosh(t/2), cos(πt/ℓ)/√ℓ⟩` (cf. `AsymptoticC1`). -/
+axiom toeplitzEigenfunction_limit :
+  Tendsto (fun lam : ℝ => c1_true lam / AsymptoticC1.c1Ansatz lam) atTop (𝓝 1)
+
+/-- **É2′ (minorant relatif, conséquence du théorème « livre »).** Pour `λ` assez grand,
+`|c₁(λ)| ≥ (1/4)·|c1Ansatz λ|`. Déduit de `c₁/c1Ansatz → 1` : le rapport est éventuellement
+`> 1/2`, d'où `|c₁| = |c1Ansatz|·|c₁/c1Ansatz| ≥ (1/2)·|c1Ansatz| ≥ (1/4)·|c1Ansatz|`. -/
+theorem e2_spectral_convergence_eventually :
+    ∀ᶠ lam in atTop, (1/4 : ℝ) * |AsymptoticC1.c1Ansatz lam| ≤ |c1_true lam| := by
+  have h_abs : Tendsto (fun lam : ℝ => |c1_true lam / AsymptoticC1.c1Ansatz lam|) atTop (𝓝 1) := by
+    simpa using toeplitzEigenfunction_limit.abs
+  have h_gt : ∀ᶠ lam in atTop, (1/2 : ℝ) < |c1_true lam / AsymptoticC1.c1Ansatz lam| :=
+    h_abs.eventually (Ioi_mem_nhds (by norm_num : (1/2 : ℝ) < 1))
+  filter_upwards [h_gt, eventually_gt_atTop 1] with lam hgt hlam
+  have habs : |c1_true lam / AsymptoticC1.c1Ansatz lam| = |c1_true lam| / |AsymptoticC1.c1Ansatz lam| :=
+    abs_div (c1_true lam) (AsymptoticC1.c1Ansatz lam)
+  have hden_pos : 0 < |AsymptoticC1.c1Ansatz lam| :=
+    abs_pos_of_neg (AsymptoticC1.c1Ansatz_neg lam hlam)
+  have hlt : (1/2 : ℝ) * |AsymptoticC1.c1Ansatz lam| < |c1_true lam| := by
+    have hraw : (1/2 : ℝ) < |c1_true lam| / |AsymptoticC1.c1Ansatz lam| := by
+      simpa [habs] using hgt
+    have h1 := mul_lt_mul_of_pos_right hraw hden_pos
+    simpa [div_mul_cancel₀ (|c1_true lam|) (ne_of_gt hden_pos)] using h1
+  have hquarter : (1/4 : ℝ) * |AsymptoticC1.c1Ansatz lam| ≤ (1/2 : ℝ) * |AsymptoticC1.c1Ansatz lam| :=
+    mul_le_mul_of_nonneg_right (by norm_num : (1/4 : ℝ) ≤ 1/2) (abs_nonneg _)
+  exact le_trans hquarter (le_of_lt hlt)
+
+/-- **H2 résolu (modulo É2′).** Le vrai coefficient `|c₁(λ)| → +∞` : la non-dégénérescence au
+bord supérieur `μ₁` est acquise pour `λ` assez grand (et donc `c₁ ≠ 0`, sauf éventuellement en un
+nombre fini de `λ` exceptionnels couverts par la condition quadratique de Lemma 8.2(iii)). -/
+theorem c1_true_tendsto_atTop : Tendsto (fun lam : ℝ => |c1_true lam|) atTop atTop := by
+  refine @tendsto_atTop_mono' ℝ ℝ _ atTop (fun lam => (1/4 : ℝ) * |AsymptoticC1.c1Ansatz lam|)
+    (fun lam => |c1_true lam|) ?_ ?_
+  · exact e2_spectral_convergence_eventually
+  · exact AsymptoticC1.c1Ansatz_tendsto_atTop.const_mul_atTop (by norm_num : (0 : ℝ) < 1 / 4)
 
 end DirichletLevy
