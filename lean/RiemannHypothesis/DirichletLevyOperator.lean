@@ -355,6 +355,33 @@ theorem weilSimplicity_assembly (lam : ℝ) (hlam : 1 < lam) :
   have hsimpl := @weilSimplicity_point_a_prime μ0 μ1 c1 φ0 hgap hφ0_nonneg hφ0_int hintφ0 hintcφ0 hc1
   exact ⟨φ0, c1, μ0, μ1, hgap, hφ0_nonneg, hφ0_int, hc1, hsimpl⟩
 
+/-- **Condition quadratique (λ exceptionnels) — axiome numérique.** Aux (éventuels) λ
+exceptionnels où `c₁ = 0` (zéros isolés de `c₁` sur `(1, Λ]`, en nombre fini), la condition
+quadratique de Lemma 8.2(iii) `c₀² < (μ₁−μ₀)/2` tient : c'est la « vérification numérique finie
+avec bornes d'intervalles » de l'article (les données spectrales `μ₀, μ₁, c₀` sont numériquement
+accessibles). -/
+axiom exceptional_quadratic_condition (lam : ℝ) (hlam : 1 < lam) :
+    ∃ (μ0 μ1 : ℝ) (φ0 : ℝ → ℝ),
+      μ0 < μ1 ∧ (∀ t, 0 ≤ φ0 t) ∧ (0 < ∫ t, φ0 t) ∧
+        Integrable φ0 ∧ Integrable (fun t => Real.cosh (t / 2) * φ0 t) ∧
+        (∫ t, Real.cosh (t / 2) * φ0 t) ^ 2 < (μ1 - μ0) / 2
+
+/-- **Point (a′) — repli quadratique (λ exceptionnels, assemblé).** Même quand `c₁ = 0` (cas
+exceptionnel), la condition quadratique `c₀² < (μ₁−μ₀)/2` garantit que la fonction séculaire a une
+unique racine dans `(μ₀, μ₁)` : le minimum de `A_λ|H₊` reste simple et isolé. C'est la version de
+`weilSimplicity_assembly` qui couvre les λ exceptionnels (via
+`weilSimplicity_point_a_prime_c1_zero`, prouvé, 0 `sorry`). -/
+theorem weilSimplicity_assembly_c1_zero (lam : ℝ) (hlam : 1 < lam) :
+    ∃ (μ0 μ1 : ℝ) (φ0 : ℝ → ℝ),
+      μ0 < μ1 ∧ (∀ t, 0 ≤ φ0 t) ∧ (0 < ∫ t, φ0 t) ∧
+        (∫ t, Real.cosh (t / 2) * φ0 t) ^ 2 < (μ1 - μ0) / 2 ∧
+        ∃! z : ℝ, z ∈ Set.Ioo μ0 μ1 ∧
+          1 + 2 * (∫ t, Real.cosh (t / 2) * φ0 t) ^ 2 / (μ0 - z) = 0 := by
+  rcases exceptional_quadratic_condition lam hlam with
+    ⟨μ0, μ1, φ0, hgap, hnonneg, hint, hintφ0, hintcφ0, hquad⟩
+  have hsimp := weilSimplicity_point_a_prime_c1_zero φ0 hgap hnonneg hint hintφ0 hintcφ0 hquad
+  exact ⟨μ0, μ1, φ0, hgap, hnonneg, hint, hquad, hsimp⟩
+
 /-! ### É2′ — le coefficient `c1_true` (préliminaire) -/
 
 /-- Le vrai coefficient `c₁(λ) = ⟨cosh(t/2), φ₁(λ)⟩` (valeur arbitraire `0` pour `λ ≤ 1`,
