@@ -68,6 +68,26 @@ theorem deriv_zero_of_even {f : ℝ → ℝ} {c : ℝ}
   have hunique : c = c * (-1) := HasDerivAt.unique hdiff hneg'
   linarith
 
+/-- **Pont fderiv/deriv (réalification ℂ → ℝ).** Pour `f : ℂ → ℂ` holomorphe en `w`, la dérivée de
+Fréchet ℝ appliquée au vecteur réel `1` redonne la dérivée complexe : `fderiv ℝ f w 1 = deriv f w`.
+C'est le pont entre la dérivée ℝ (où `conj` est linéaire) et la dérivée ℂ (holomorphe). -/
+lemma fderiv_apply_one_eq_deriv {f : ℂ → ℂ} (w : ℂ) (hf : DifferentiableAt ℂ f w) :
+    (fderiv ℝ f w) 1 = deriv f w := by
+  have hd : HasDerivAt f (deriv f w) w := hf.hasDerivAt
+  have hfder : HasFDerivAt f (ContinuousLinearMap.toSpanSingleton ℂ (deriv f w)) w := hd.hasFDerivAt
+  have hfderR : HasFDerivAt f
+      (ContinuousLinearMap.restrictScalars ℝ (ContinuousLinearMap.toSpanSingleton ℂ (deriv f w))) w :=
+    hfder.restrictScalars ℝ
+  have hfderiv : fderiv ℝ f w = ContinuousLinearMap.restrictScalars ℝ (ContinuousLinearMap.toSpanSingleton ℂ (deriv f w)) :=
+    hfderR.fderiv
+  rw [hfderiv]
+  simp [ContinuousLinearMap.toSpanSingleton]
+
+/-- **Dérivée ℝ de `conj`.** La dérivée de Fréchet ℝ de la conjugaison est la conjugaison
+ℝ-linéaire `Complex.conjCLE` (ici pour la réalisation `Complex.conjCAE` de `conj`). -/
+lemma fderiv_conj (z : ℂ) : fderiv ℝ (⇑Complex.conjCAE) z = (Complex.conjCLE : ℂ →L[ℝ] ℂ) := by
+  exact (Complex.conjCLE.hasFDerivAt (x := z)).fderiv
+
 /-- **Réflexion de Schwarz pour la digamma.** `ψ(conj z) = conj (ψ z)` : profonde (conséquence de
 `Gamma_conj` différenciée le long de la direction réelle, `conj` étant ℝ-linéaire). -/
 axiom digamma_conj (z : ℂ) : Complex.digamma ((starRingEnd ℂ) z) = (starRingEnd ℂ) (Complex.digamma z)
