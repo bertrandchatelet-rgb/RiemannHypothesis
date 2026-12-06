@@ -83,20 +83,94 @@ lemma fderiv_apply_one_eq_deriv {f : ℂ → ℂ} (w : ℂ) (hf : Differentiable
   rw [hfderiv]
   simp [ContinuousLinearMap.toSpanSingleton]
 
-/-- **Dérivée ℝ de `conj`.** La dérivée de Fréchet ℝ de la conjugaison est la conjugaison
-ℝ-linéaire `Complex.conjCLE` (ici pour la réalisation `Complex.conjCAE` de `conj`). -/
-lemma fderiv_conj (z : ℂ) : fderiv ℝ (⇑Complex.conjCAE) z = (Complex.conjCLE : ℂ →L[ℝ] ℂ) := by
+/-- **Dérivée ℝ de `conj`.** La dérivée de Fréchet ℝ de la conjugaison `starRingEnd ℂ` est la
+conjugaison ℝ-linéaire `Complex.conjCLE`. -/
+lemma fderiv_conj (z : ℂ) : fderiv ℝ (starRingEnd ℂ) z = (Complex.conjCLE : ℂ →L[ℝ] ℂ) := by
+  have hfun : ⇑Complex.conjCAE = (starRingEnd ℂ) := by
+    funext w
+    exact Complex.conjCAE_apply w
+  rw [← hfun]
   exact (Complex.conjCLE.hasFDerivAt (x := z)).fderiv
 
-/-- **Réflexion de Schwarz pour la digamma.** `ψ(conj z) = conj (ψ z)` : profonde (conséquence de
-`Gamma_conj` différenciée le long de la direction réelle, `conj` étant ℝ-linéaire). -/
-axiom digamma_conj (z : ℂ) : Complex.digamma ((starRingEnd ℂ) z) = (starRingEnd ℂ) (Complex.digamma z)
+/-- **Réflexion de Schwarz pour la dérivée de Gamma.** `deriv Γ (conj z) = conj (deriv Γ z)`
+(pour `z` hors des pôles de `Γ`, i.e. `z ≠ -↑m`). Preuve : `Γ ∘ conj = conj ∘ Γ` (par `Gamma_conj`),
+dérivée de Fréchet ℝ en `z` (règle de chaîne, `conj` étant ℝ-linéaire), appliquée au vecteur `1`. -/
+lemma derivGamma_conj (z : ℂ) (hz : ∀ m : ℕ, z ≠ -↑m) :
+    deriv Complex.Gamma (starRingEnd ℂ z) = starRingEnd ℂ (deriv Complex.Gamma z) := by
+  have hfun : Complex.Gamma ∘ (starRingEnd ℂ) = (starRingEnd ℂ) ∘ Complex.Gamma := by
+    funext w
+    exact Complex.Gamma_conj w
+  have hcz : ∀ m : ℕ, (starRingEnd ℂ z) ≠ -↑m := by
+    intro m hm
+    apply hz m
+    have h1 : (starRingEnd ℂ) (starRingEnd ℂ z) = (starRingEnd ℂ) (-↑m) := by rw [hm]
+    have h2 : z = (starRingEnd ℂ) (-↑m) := by
+      simpa [Complex.conj_conj] using h1
+    simpa [Complex.conj_ofReal] using h2
+  have hd_z : DifferentiableAt ℝ Complex.Gamma z := (Complex.differentiableAt_Gamma z hz).restrictScalars ℝ
+  have hd_cz : DifferentiableAt ℝ Complex.Gamma (starRingEnd ℂ z) :=
+    (Complex.differentiableAt_Gamma (starRingEnd ℂ z) hcz).restrictScalars ℝ
+  have hG_z : HasFDerivAt Complex.Gamma (fderiv ℝ Complex.Gamma z) z := hd_z.hasFDerivAt
+  have hG_cz : HasFDerivAt Complex.Gamma (fderiv ℝ Complex.Gamma (starRingEnd ℂ z)) (starRingEnd ℂ z) :=
+    hd_cz.hasFDerivAt
+  have hconj_z : HasFDerivAt (starRingEnd ℂ) (Complex.conjCLE : ℂ →L[ℝ] ℂ) z := by
+    have hfunCAE : ⇑Complex.conjCAE = (starRingEnd ℂ) := by
+      funext w
+      exact Complex.conjCAE_apply w
+    simpa [hfunCAE] using (Complex.conjCLE.hasFDerivAt (x := z))
+  have hconj_Gz : HasFDerivAt (starRingEnd ℂ) (Complex.conjCLE : ℂ →L[ℝ] ℂ) (Complex.Gamma z) := by
+    have hfunCAE : ⇑Complex.conjCAE = (starRingEnd ℂ) := by
+      funext w
+      exact Complex.conjCAE_apply w
+    simpa [hfunCAE] using (Complex.conjCLE.hasFDerivAt (x := Complex.Gamma z))
+  have hcomp1 := HasFDerivAt.comp z hG_cz hconj_z
+  have hcomp2 := HasFDerivAt.comp z hconj_Gz hG_z
+  have hcomp2' : HasFDerivAt (Complex.Gamma ∘ (starRingEnd ℂ))
+      ((Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ Complex.Gamma z)) z := by
+    simpa [hfun] using hcomp2
+  have hderiv_eq : (fderiv ℝ Complex.Gamma (starRingEnd ℂ z)) ∘L (Complex.conjCLE : ℂ →L[ℝ] ℂ) =
+      (Complex.conjCLE : ℂ →L[ℝ] ℂ) ∘L (fderiv ℝ Complex.Gamma z) := by
+    exact HasFDerivAt.unique hcomp1 hcomp2'
+  -- Appliquer au vecteur réel 1 (conjCLE 1 = 1), puis fderiv_apply_one_eq_deriv.
+  have happly : (fderiv ℝ Complex.Gamma (starRingEnd ℂ z)) ((Complex.conjCLE : ℂ →L[ℝ] ℂ) 1) =
+      (Complex.conjCLE : ℂ →L[ℝ] ℂ) (fderiv ℝ Complex.Gamma z 1) := by
+    simpa [ContinuousLinearMap.comp_apply] using (congrArg (fun T : ℂ →L[ℝ] ℂ => T 1) hderiv_eq)
+  have hconj1 : (Complex.conjCLE : ℂ →L[ℝ] ℂ) 1 = 1 := by
+    simpa [Complex.conjCAE_apply] using (Complex.conj_ofReal (1 : ℝ))
+  have hderivz : fderiv ℝ Complex.Gamma z 1 = deriv Complex.Gamma z :=
+    fderiv_apply_one_eq_deriv z (Complex.differentiableAt_Gamma z hz)
+  have hderivcz : fderiv ℝ Complex.Gamma (starRingEnd ℂ z) 1 = deriv Complex.Gamma (starRingEnd ℂ z) :=
+    fderiv_apply_one_eq_deriv (starRingEnd ℂ z) (Complex.differentiableAt_Gamma (starRingEnd ℂ z) hcz)
+  -- recomposer
+  have hfinal : deriv Complex.Gamma (starRingEnd ℂ z) = (Complex.conjCLE : ℂ →L[ℝ] ℂ) (deriv Complex.Gamma z) := by
+    calc
+      deriv Complex.Gamma (starRingEnd ℂ z) = fderiv ℝ Complex.Gamma (starRingEnd ℂ z) 1 := hderivcz.symm
+      _ = fderiv ℝ Complex.Gamma (starRingEnd ℂ z) ((Complex.conjCLE : ℂ →L[ℝ] ℂ) 1) := by rw [hconj1]
+      _ = (Complex.conjCLE : ℂ →L[ℝ] ℂ) (fderiv ℝ Complex.Gamma z 1) := happly
+      _ = (Complex.conjCLE : ℂ →L[ℝ] ℂ) (deriv Complex.Gamma z) := by rw [hderivz]
+  simpa [Complex.conjCAE_apply] using hfinal
+
+/-- **Réflexion de Schwarz pour la digamma.** `ψ(conj z) = conj (ψ z)` (pour `z` hors des pôles de
+`Γ`). Dérivée de `derivGamma_conj` + `Gamma_conj` + `digamma = logDeriv Γ`. -/
+theorem digamma_conj (z : ℂ) (hz : ∀ m : ℕ, z ≠ -↑m) :
+    Complex.digamma ((starRingEnd ℂ) z) = (starRingEnd ℂ) (Complex.digamma z) := by
+  rw [Complex.digamma_def]
+  rw [logDeriv_apply Complex.Gamma ((starRingEnd ℂ) z), logDeriv_apply Complex.Gamma z]
+  rw [derivGamma_conj z hz]
+  rw [Complex.Gamma_conj z]
+  exact (map_div₀ (starRingEnd ℂ) (deriv Complex.Gamma z) (Complex.Gamma z)).symm
 
 /-- **La parité de `D_λ`.** `D_λ(ξ) = D_λ(−ξ)` : dérivée de `digamma_conj` (`Re ψ` pair en `ξ`) et
 de `Real.cos_neg` (`cos` pair). -/
 theorem dirichletLevySymbol_even (lam : ℝ) (hlam : 1 < lam) (ξ : ℝ) :
     dirichletLevySymbol lam hlam ξ = dirichletLevySymbol lam hlam (-ξ) := by
   unfold dirichletLevySymbol
+  have hz : ∀ m : ℕ, (1/4 : ℂ) + Complex.I * ((ξ : ℝ) / 2) ≠ -↑m := by
+    intro m hm
+    have hre' : (1/4 : ℝ) = -(m : ℝ) := by
+      have h := congrArg Complex.re hm
+      simpa [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.I_re] using h
+    nlinarith
   have hre : (Complex.digamma ((1/4 : ℂ) + Complex.I * ((ξ : ℝ) / 2))).re =
       (Complex.digamma ((1/4 : ℂ) + Complex.I * (((-ξ : ℝ) : ℂ) / 2))).re := by
     have harg : (1/4 : ℂ) + Complex.I * (((-ξ : ℝ) : ℂ) / 2) =
@@ -105,7 +179,7 @@ theorem dirichletLevySymbol_even (lam : ℝ) (hlam : 1 < lam) (ξ : ℝ) :
       have h2 : (starRingEnd ℂ) (2 : ℂ) = (2 : ℂ) := Complex.conj_ofReal (2 : ℝ)
       simp [Complex.conj_ofReal, Complex.conj_I, h4, h2]
       ring
-    rw [harg, digamma_conj, Complex.conj_re]
+    rw [harg, digamma_conj ((1/4 : ℂ) + Complex.I * ((ξ : ℝ) / 2)) hz, Complex.conj_re]
   rw [hre]
   have hsum : (Finset.Icc 2 (Nat.floor (lam ^ 2))).sum
       (fun n => (ArithmeticFunction.vonMangoldt n / Real.sqrt (n : ℝ)) * Real.cos (ξ * Real.log (n : ℝ)))
