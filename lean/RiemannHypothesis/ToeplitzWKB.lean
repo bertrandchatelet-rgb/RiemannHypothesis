@@ -68,10 +68,34 @@ theorem deriv_zero_of_even {f : ℝ → ℝ} {c : ℝ}
   have hunique : c = c * (-1) := HasDerivAt.unique hdiff hneg'
   linarith
 
-/-- **La parité de `D_λ`.** `D_λ(ξ) = D_λ(−ξ)` : `Re ψ(1/4+iξ/2)` est pair en `ξ` (par
-conjugaison `ψ(conj z) = conj ψ(z)`) et `cos(ξ log n)` est pair. -/
-axiom dirichletLevySymbol_even (lam : ℝ) (hlam : 1 < lam) (ξ : ℝ) :
-    dirichletLevySymbol lam hlam ξ = dirichletLevySymbol lam hlam (-ξ)
+/-- **Réflexion de Schwarz pour la digamma.** `ψ(conj z) = conj (ψ z)` : profonde (conséquence de
+`Gamma_conj` différenciée le long de la direction réelle, `conj` étant ℝ-linéaire). -/
+axiom digamma_conj (z : ℂ) : Complex.digamma ((starRingEnd ℂ) z) = (starRingEnd ℂ) (Complex.digamma z)
+
+/-- **La parité de `D_λ`.** `D_λ(ξ) = D_λ(−ξ)` : dérivée de `digamma_conj` (`Re ψ` pair en `ξ`) et
+de `Real.cos_neg` (`cos` pair). -/
+theorem dirichletLevySymbol_even (lam : ℝ) (hlam : 1 < lam) (ξ : ℝ) :
+    dirichletLevySymbol lam hlam ξ = dirichletLevySymbol lam hlam (-ξ) := by
+  unfold dirichletLevySymbol
+  have hre : (Complex.digamma ((1/4 : ℂ) + Complex.I * ((ξ : ℝ) / 2))).re =
+      (Complex.digamma ((1/4 : ℂ) + Complex.I * (((-ξ : ℝ) : ℂ) / 2))).re := by
+    have harg : (1/4 : ℂ) + Complex.I * (((-ξ : ℝ) : ℂ) / 2) =
+        (starRingEnd ℂ) ((1/4 : ℂ) + Complex.I * ((ξ : ℝ) / 2)) := by
+      have h4 : (starRingEnd ℂ) (4 : ℂ) = (4 : ℂ) := Complex.conj_ofReal (4 : ℝ)
+      have h2 : (starRingEnd ℂ) (2 : ℂ) = (2 : ℂ) := Complex.conj_ofReal (2 : ℝ)
+      simp [Complex.conj_ofReal, Complex.conj_I, h4, h2]
+      ring
+    rw [harg, digamma_conj, Complex.conj_re]
+  rw [hre]
+  have hsum : (Finset.Icc 2 (Nat.floor (lam ^ 2))).sum
+      (fun n => (ArithmeticFunction.vonMangoldt n / Real.sqrt (n : ℝ)) * Real.cos (ξ * Real.log (n : ℝ)))
+    = (Finset.Icc 2 (Nat.floor (lam ^ 2))).sum
+      (fun n => (ArithmeticFunction.vonMangoldt n / Real.sqrt (n : ℝ)) * Real.cos ((-ξ) * Real.log (n : ℝ))) := by
+    apply Finset.sum_congr rfl
+    intro n hn
+    congr 1
+    rw [neg_mul, Real.cos_neg]
+  rw [hsum]
 
 /-- **La dérivabilité de `D_λ` en `0`.** Le symbole `D_λ` (digamma) est lisse au voisinage de
 `0` : il existe `c` tel que `HasDerivAt D_λ c 0`. -/
