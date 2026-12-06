@@ -60,7 +60,14 @@ lean/
     ├── DirichletLevyOperator.lean  # A_λ^geo: quadratic form, self-adjointness, positivity,
     │                               #   inverse-triangle inequality Q^geo(|G|) ≤ Q^geo(G),
     │                               #   + rank-one reduction weilRankOneReduction, instantiation E_lam/geoForm_closed,
-    │                               #   + final assembly weilSimplicity_assembly (THEOREMS, 0 sorry)
+    │                               #   + final assembly weilSimplicity_assembly + repli quadratique
+    │                               #     weilSimplicity_assembly_c1_zero (THEOREMS, 0 sorry),
+    │                               #   + WKB chain toeplitzEigenfunction_limit / c1_true_tendsto_atTop (derived)
+    ├── AsymptoticC1.lean           # exact closed form c1Ansatz λ = −2√λ(1−1/λ)/(√(log λ)(1+4π²/(log λ)²)),
+    │                               #   |c1Ansatz| → ∞ (PROVED, 0 sorry)
+    ├── ToeplitzWKB.lean            # the "book" theorem (Deleporte Thm A, axiom deleporte_wkb_eigenmode),
+    │                               #   + Schwarz reflection digamma_conj PROVED, parity dirichletLevySymbol_even derived,
+    │                               #   + realification lemmas fderiv_apply_one_eq_deriv / fderiv_conj (PROVED)
     ├── DirichletLevySpectrum.lean  # deep spectral content: compact resolvent via D_λ(ξ) → ∞,
     │                               #   discrete spectrum, strict Perron–Frobenius sign-change argument
     # ── Hurwitz / Rouché chain (eliminates the axiom `hurwitz_real_zeros`) ──
@@ -237,6 +244,14 @@ The following **mathematical reductions** isolate exactly which classical input 
 remaining axiom reduces to, and prove the elementary part. They are **paper-level
 notes, not yet compiled in Lean**. (Self-contained digest; the companion notes were
 consolidated here.)
+
+> **Update 2026-12-06** — three of these reductions are now **compiled in Lean (0 `sorry`)**, not
+> just paper-level: (i) the **Schwarz reflection** `digamma_conj` and the parity
+> `dirichletLevySymbol_even` are **proved** (`ToeplitzWKB.lean`), (ii) the **WKB chain**
+> `deleporte_wkb_eigenmode ⇒ c₁/c1Ansatz → 1 ⇒ |c₁| → ∞` is **derived** (`toeplitzEigenfunction_limit`,
+> `c1_true_tendsto_atTop`), and (iii) the **repli quadratique** (Lemma 8.2(iii), `c₁ = 0` case) is
+> **proved** (`kreinSecular2_unique_root_c1_zero`, `weilSimplicity_assembly_c1_zero`). See §8.1.2 of
+> `proof_en_article.md`.
 
 | Axiom                                                                                                                     | Reduced to (deep input)                                                                                      | Elementary part proved in the notes |
 | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
