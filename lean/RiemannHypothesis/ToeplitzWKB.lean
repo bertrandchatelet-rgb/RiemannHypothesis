@@ -196,11 +196,24 @@ theorem dirichletLevySymbol_even (lam : ℝ) (hlam : 1 < lam) (ξ : ℝ) :
 axiom dirichletLevySymbol_differentiable (lam : ℝ) (hlam : 1 < lam) :
     ∃ c : ℝ, HasDerivAt (dirichletLevySymbol lam hlam) c 0
 
-/-- **La dérivée seconde au puits.** `0 < D_λ''(0)` : par dérivation sous l'intégrale de
-l'identité `D_λ(ξ) + C(λ) = ∫(1−cos ξt) dM_λ(t)`, on a `D_λ''(0) = ∫ t² dM_λ(t) > 0` (la mesure
-`M_λ` charge `t ≠ 0`). -/
-axiom dirichletLevySymbol_second_deriv_pos (lam : ℝ) (hlam : 1 < lam) :
-    0 < secondDerivAt (dirichletLevySymbol lam hlam) 0
+/-- **Dérivée seconde = second moment.** `D_λ''(0) = ∫ t² dM_λ(t)` : par dérivation sous
+l'intégrale de l'identité de Dirichlet–Lévy `D_λ(ξ)+C(λ) = ∫(1−cos ξt) dM_λ(t)` (deux
+dérivations en `ξ=0`, `d²/dξ²(1−cos ξt) = t² cos ξt`, `cos 0 = 1`). -/
+axiom dirichletLevySymbol_second_deriv_eq (lam : ℝ) (hlam : 1 < lam) :
+    secondDerivAt (dirichletLevySymbol lam hlam) 0 =
+      ∫ t : ℝ, t ^ 2 ∂ levyMeasure lam hlam
+
+/-- **Second moment positif.** `0 < ∫ t² dM_λ(t)` : la mesure de Lévy `M_λ` charge `t ≠ 0` (la
+partie continue a pour densité `N(t) > 0` pour `t ≠ 0`, cf. `levyDensity_pos_of_ne_zero`). -/
+axiom levySecondMoment_pos (lam : ℝ) (hlam : 1 < lam) :
+    0 < ∫ t : ℝ, t ^ 2 ∂ levyMeasure lam hlam
+
+/-- **La dérivée seconde au puits.** `0 < D_λ''(0)`. Dérivé de `second_deriv_eq` +
+`levySecondMoment_pos`. -/
+theorem dirichletLevySymbol_second_deriv_pos (lam : ℝ) (hlam : 1 < lam) :
+    0 < secondDerivAt (dirichletLevySymbol lam hlam) 0 := by
+  rw [dirichletLevySymbol_second_deriv_eq lam hlam]
+  exact levySecondMoment_pos lam hlam
 
 /-- **`D_λ'(0) = 0`.** Dérivé de la parité (`dirichletLevySymbol_even`) et de la dérivabilité
 (`dirichletLevySymbol_differentiable`) via `deriv_zero_of_even`. -/
