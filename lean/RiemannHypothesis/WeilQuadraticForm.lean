@@ -27,27 +27,88 @@ open Set
 open MeasureTheory
 open scoped ENNReal
 
-/-! ### 1. The Weil quadratic form -/
+/-! ### 1. The Weil explicit formula (Weil 1952 / Guinand) -/
 
-/-- The full Weil distribution associated to the explicit formula.
+/-- The **von Mangoldt (arithmetic) part** of the Weil explicit formula, truncated to
+`n ≤ λ²` — the support of `f = g ⋆ g*` is `[λ⁻², λ²]` in the `u = e^t` variable, so
+`f(log n) ≠ 0` forces `n ≤ λ²` (the "truncated Weil formula", Groskin):
 
-    W(f) = Σ_ρ f̂(ρ)   (sum over nontrivial zeros of ζ)
+    Σ_{2 ≤ n ≤ λ²} Λ(n)/√n · ( f(log n) + f(−log n) ).
 
-    This is positive semidefinite iff RH holds (Weil's criterion).
+This is the atomic part of the Lévy measure `M_λ` (cf. `DirichletLevy.levyAtom`). -/
+noncomputable def vonMangoldtSum (lam : ℝ) (f : ℝ → ℝ) : ℝ :=
+  (Finset.Icc 2 (Nat.floor (lam ^ 2))).sum
+    (fun n => (ArithmeticFunction.vonMangoldt n / Real.sqrt (n : ℝ)) *
+      (f (Real.log (n : ℝ)) + f (-Real.log (n : ℝ))))
 
-The explicit-formula expression implemented below is the *archimedean + prime*
-part (the von Mangoldt/Gamma factors omitted as `TO BE COMPLETED`); it is written
-so that it is a well-formed definition. The previous body used `∑ₚ (prime p), …`,
-which is doubly ill-formed: `ₚ` (U+209A) is **not** a valid identifier character
-and the `∑ₚ (prime p)` binder syntax does not exist. Primes are indexed by the
-infinite type `Nat.Primes`, so an infinite sum `∑'` is required. -/
-noncomputable def weilDistribution (f : ℝ → ℝ) : ℝ :=
-  (∑' p : Nat.Primes,
-      (f (Real.log ((p : ℕ) : ℝ)) + f (Real.log ((p : ℕ) : ℝ)) / ((p : ℕ) : ℝ))) -
-  ∫ x in Set.Ioi 1, f (Real.log x) / (x * (x - 1)) -
-  ∫ x in Set.Ioi 1, f (-Real.log x) / (x * (x + 1)) -
-  f 0 / 2 - Real.log π * f 0
-  -- TO BE COMPLETED: explicit formula via von Mangoldt function
+/-- The **archimedean (digamma) symbol** of the explicit formula — the "Euler factor at
+infinity":
+
+    Ψ(ξ) := −log π + Re ψ(1/4 + iξ/2).
+
+The full geometric symbol is `DirichletLevy.dirichletLevySymbol = Ψ − 2Σ Λ/√n cos(ξ log n)`
+(see App J.3 of the article). -/
+noncomputable def archimedeanSymbol (ξ : ℝ) : ℝ :=
+  (Complex.digamma (1/4 + Complex.I * ((ξ : Complex) / 2))).re - Real.log Real.pi
+
+/-- The **trivial (pole) terms** of the explicit formula: the evaluation of the Fourier
+transform of `f` at the two poles of the completed zeta `ξ(s) = π^{−s/2}Γ(s/2)ζ(s)`,
+namely `s = 0` and `s = 1` (equivalently `ρ = ±i/2`). For an even `f`:
+
+    f̂(i/2) + f̂(−i/2) = ∫ f(t)(e^{t/2} + e^{−t/2}) dt = 2⟨f, cosh(t/2)⟩.
+
+For `f = g ⋆ g*` (Weil convolution) this is the rank-two correction
+`2⟨g, cosh(t/2)⟩² − 2⟨g, sinh(t/2)⟩²` — the "Lien exact" of `pistes.md` §0. -/
+noncomputable def trivialPoleTerms (f : ℝ → ℝ) : ℝ :=
+  2 * ∫ t : ℝ, f t * Real.cosh (t / 2) ∂ volume
+
+/-- The **Weil distribution** `W(f) = Σ_ρ f̂(ρ)` — the sum of `f̂` over the non-trivial
+zeros `ρ` of ζ. It is positive semidefinite iff RH holds (Weil's criterion).
+
+The non-trivial zeros are not formalized in this file, so the spectral side is declared
+as an axiom; its explicit value is given by `weilExplicitFormula`. -/
+axiom weilDistribution (f : ℝ → ℝ) : ℝ
+
+/-- **The Weil explicit formula** (Weil 1952, *Sur les « formules explicites »…*; Guinand).
+
+For an even Schwartz test function `f` with Fourier transform `f̂`:
+
+    Σ_ρ f̂(ρ) = f̂(i/2) + f̂(−i/2) − Σ Λ(n)/√n (f(log n) + f(−log n)) + (1/2π) ∫ f(t) Ψ(t) dt,
+
+where `ρ` runs over the non-trivial zeros of ζ and `Ψ(t) = −log π + Re ψ(1/4 + it/2)`.
+
+**Réf.** Weil 1952 (cf. `references/explicite_formule_guinand_weil_source_web_20261205.md`).
+**Trad.** la somme spectrale sur les zéros non triviaux s'exprime par les trois termes
+identifiés : pôles triviaux (`trivialPoleTerms`), somme de von Mangoldt (`vonMangoldtSum`)
+et symbole digamma (`archimedeanSymbol`). **Simpl.** aucune (théorème classique de
+Guinand–Weil). -/
+axiom weilExplicitFormula (lam : ℝ) (hlam : 1 < lam) (f : ℝ → ℝ) :
+  weilDistribution f
+    = trivialPoleTerms f - vonMangoldtSum lam f
+      + (1 / (2 * Real.pi)) * ∫ t : ℝ, f t * archimedeanSymbol t ∂ volume
+
+/-! ### 1b. The Weil convolution and the rank-two identity (the "Lien exact") -/
+
+/-- The **Weil convolution** (autocorrelation): `(g ⋆ g*)(t) = ∫ g(x) g(x−t) dx`.
+For an even test function `g`, `f = g ⋆ g*` satisfies `f̂(ρ) = |ĝ(ρ)|²`, so the quadratic
+form version of the Weil distribution is `QW(g) = Σ_ρ |ĝ(ρ)|² = weilDistribution (g ⋆ g*)`. -/
+noncomputable def weilConvolution (g : ℝ → ℝ) (t : ℝ) : ℝ :=
+  ∫ x : ℝ, g x * g (x - t) ∂ volume
+
+/-- **The rank-two identity** (the "Lien exact" of `pistes.md` §0, verified numerically to
+10⁻¹⁵): the trivial pole terms of the Weil convolution decompose as
+
+    trivialPoleTerms (g ⋆ g*) = f̂(i/2) + f̂(−i/2) = 2⟨g, cosh(t/2)⟩² − 2⟨g, sinh(t/2)⟩².
+
+Proof sketch (algebraic, Fubini + the substitution `y = x − t`): write
+`2 cosh(t/2) = e^{t/2} + e^{−t/2}`, so `trivialPoleTerms (g⋆g*) = ∫∫ g(x)g(y)(e^{(x−y)/2} +
+e^{−(x−y)/2}) dx dy = 2 A B` with `A = ⟨g, e^{t/2}⟩`, `B = ⟨g, e^{−t/2}⟩`; then `2AB =
+2⟨g,c⟩² − 2⟨g,σ⟩²` since `e^{±t/2} = cosh(t/2) ± sinh(t/2)`. This is the rank-two correction
+`2|c⟩⟨c| − 2|σ⟩⟨σ|` (`c = cosh(t/2)` even, `σ = sinh(t/2)` odd) of Lemma 8.1. -/
+axiom weilTrivialPoleRankTwo (g : ℝ → ℝ) :
+  trivialPoleTerms (weilConvolution g)
+    = 2 * (∫ t : ℝ, g t * Real.cosh (t / 2) ∂ volume) ^ 2
+      - 2 * (∫ t : ℝ, g t * Real.sinh (t / 2) ∂ volume) ^ 2
 
 /-- The **restricted Weil quadratic form** QW_λ, obtained by restricting
 test functions to support in [lam⁻¹, lam]. This is the finite-lam truncation

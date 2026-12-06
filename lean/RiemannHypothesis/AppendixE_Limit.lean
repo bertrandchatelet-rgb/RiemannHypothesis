@@ -204,4 +204,28 @@ theorem minimizers_tendsto (T : E →ₗ[ℝ] E)
     Real.continuous_sqrt.tendsto 0 |>.comp h1
   simpa using h2
 
+/-- **Galerkin min–max, monotonicity half (Courant–Fischer, elementary part).**
+Restricting the Rayleigh-quotient minimization of `T` to a subspace `V` can only **raise**
+the infimum:
+
+```
+inf_{x ∈ V, ‖x‖ = 1} ⟪T x, x⟫  ≥  inf_{x, ‖x‖ = 1} ⟪T x, x⟫ .
+```
+
+This is the direction `lam ≤ lam_N` of the Galerkin bridge: the continuous minimum lies
+below every finite (Galerkin) minimum. It is the elementary half of the `galerkin_gap_bridge`
+input — the other half (`lam_N` is attained and equals the smallest eigenvalue of the
+compression) needs `Matrix.IsHermitian.eigenvalues`, still absent from this file. -/
+theorem galerkin_rayleigh_mono (T : E →ₗ[ℝ] E) (V : Subspace ℝ E)
+    (hbdd : BddBelow {r : ℝ | ∃ x : {x : E // ‖x‖ = 1}, r = ⟪T x.1, x.1⟫_ℝ})
+    (hnonempty : ∃ y : E, y ∈ V ∧ ‖y‖ = 1) :
+    sInf {r : ℝ | ∃ y : {y : E // y ∈ V ∧ ‖y‖ = 1}, r = ⟪T y.1, y.1⟫_ℝ} ≥
+      sInf {r : ℝ | ∃ x : {x : E // ‖x‖ = 1}, r = ⟪T x.1, x.1⟫_ℝ} := by
+  rw [ge_iff_le]
+  refine csInf_le_csInf hbdd ?_ ?_
+  · rcases hnonempty with ⟨y, hyV, hy1⟩
+    exact ⟨⟪T y, y⟫_ℝ, ⟨⟨y, ⟨hyV, hy1⟩⟩, rfl⟩⟩
+  · rintro r ⟨y, rfl⟩
+    exact ⟨⟨y.1, y.2.2⟩, rfl⟩
+
 end AppendixE

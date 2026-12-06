@@ -1,12 +1,6 @@
-> 📄 **Version française d'origine** de [`axioms-ref.md`](axioms-ref.md), qui en est la
-> traduction anglaise (tenue à jour manuellement). Conservée telle quelle : certains chemins
-> cités ci-dessous précèdent le nettoyage du dépôt (`setup_local_lean.sh`, `fill-sorry.py`,
-> `*.cmd`, `*.bak-*` ont été retirés) et l'ancien `README.md` a été scindé en
-> `REFERENCE.md` + `axioms-full.md` / `correspondence.md` / `verification.md`.
-
 # Références des 22 axiomes du chemin de preuve (`riemannHypothesis_proved`)
 
-> Version anglaise : [`axioms-ref.md`](axioms-ref.md).
+> Version anglaise : [`axioms-ref.en.md`](axioms-ref.en.md).
 
 Ce fichier recense, un par un, les **22 axiomes non-standard** dont dépend
 effectivement le théorème final `riemannHypothesis_proved` (l'énoncé standard
@@ -15,10 +9,20 @@ mathlib `RiemannHypothesis`), c'est-à-dire les axiomes qui apparaissent dans
 preuve**.
 
 > Les ~95 autres `axiom` déclarés dans le fichier centralisé
-> [`RiemannHypothesis/Axioms.lean`](../RiemannHypothesis/Axioms.lean) sont **hors
+> [`RiemannHypothesis/Axioms.lean`](RiemannHypothesis/Axioms.lean) sont **hors
 > chemin** (code mort pour l'énoncé final) et ne sont volontairement pas listés
 > ici. Voir le recensement thématique dans
-> [`README.md`](axioms-full.md) §3 (ligne 369).
+> [`README.md`](README.md) §3 (ligne 369).
+
+> 📅 **2026-12-05** : **+9 axiomes hors chemin** (formule explicite de Weil + pont opérateur) —
+> `weilDistribution`, `weilExplicitFormula`, `weilTrivialPoleRankTwo` (dans
+> `RiemannHypothesis/WeilQuadraticForm.lean`), `friedrichsExtension`, `katoRellich_closedForm`,
+> `discreteSpectrum_of_compactResolvent` (dans `RiemannHypothesis/FormTheory.lean`),
+> `geoForm_eq_explicitGeometric`, `geoForm_closed`, `spectralData_geo` (dans
+> `RiemannHypothesis/DirichletLevyOperator.lean`). Ils alimentent les **théorèmes prouvés**
+> `weilRankOneReduction`, le shift de Krein fini-dimensionnel de `SpectralTheory.lean`, et
+> l'assemblage final `weilSimplicity_assembly` (0 `sorry`).
+> Le total des `axiom` déclarés passe de 114 à **123** (114 dans `Axioms.lean` + 9 ailleurs).
 
 ## Trace `#print axioms` (vérifiée le 2026-03-12)
 
@@ -47,7 +51,7 @@ constantes logiques de Lean et ne sont pas traités ici.
 > qu'on chercherait à masquer pour faire tenir la preuve : la trace `#print axioms`
 > ci-dessus est la garantie **vérifiable par machine** que le théorème final ne dépend
 > *que* de ces 22 énoncés (plus les 3 constantes logiques de base), et les docstrings de
-> [`Axioms.lean`](../RiemannHypothesis/Axioms.lean) épinglent pour chacun le **théorème
+> [`Axioms.lean`](RiemannHypothesis/Axioms.lean) épinglent pour chacun le **théorème
 > classique précis** qu'il retient. Chaque axiome est donc un **marque-page nommé** vers
 > un résultat classique qui **manque à mathlib** ; dès que mathlib le contient (ou qu'une
 > réduction élémentaire suffit), l'axiome est déchargé et devient un théorème. Déjà
@@ -57,8 +61,8 @@ constantes logiques de Lean et ne sont pas traités ici.
 > `theta_hat_paley_wiener_uniform`, `e3_triangle_bound_corrected`, et les quatre anciens
 > axiomes de palier « S » `weilBand_pos`, `weilBand_poly_growth`, `weilKernel_even`, `thetaAnsatz_norm`
 > (désormais **théorèmes**, une fois `weilBand`/`weilKernel`/`thetaAnsatz` concrets ; voir
-> [README](axioms-full.md) §3). Même diagnostic « lacune de bibliothèque » pour les réductions
-> Dirichlet–Lévy et `aOperatorNorm_le_4lam` dans [README](axioms-full.md) §3
+> [README](README.md) §3). Même diagnostic « lacune de bibliothèque » pour les réductions
+> Dirichlet–Lévy et `aOperatorNorm_le_4lam` dans [README](README.md) §3
 > (lignes 298–301 et 326–329).
 
 **Gros morceaux manquants de mathlib, par thème** (ce qui bloque la dé-axiomatisation
@@ -69,11 +73,11 @@ constantes logiques de Lean et ne sont pas traités ici.
 | **Théorème 6.1 — noyau Toeplitz–Weil** (3 axiomes) | la **formule explicite de Weil** et le **noyau de Dirichlet–Lévy** `η_λ` construit sur la mesure `M_λ` (`∫(1−cos ξt) dM_λ(t)`) : c'est elle qui donne `weilKernel_integrable` et `theta_hat_ne_zero` (Weil 1952). S'y ajoute le passage de Galerkin `weil_galerkin_sequence` (convergence des projecteurs spectraux + Weierstrass/Morera, plus la machinerie d'entrelacement Fejér–Riesz/Herglotz/Szegő/Cohn — cette dernière est **hors chemin final**). La parité `weilKernel_even` et la normalisation `thetaAnsatz_norm` ne sont plus des axiomes : ce sont des **théorèmes**, obtenus une fois `weilKernel`/`thetaAnsatz` rendus concrets. |
 | **Théorème 6.4 — PSWF** (4 axiomes) | toute la théorie des **fonctions d'onde sphéroïdales prolates** (S-P-L 1961) : transfert Fourier→spectral, queues Hermite–Weber, transition logistique Landau–Widom, contraction `λ_n ≤ 1`. mathlib n'a pas la théorie de l'opérateur de concentration. |
 | **Stage 4 E3** (10 axiomes) | bornes issues de la **formule explicite** (`e3_error_bound`), **théorie spectrale de Kato** (KLMN/Krein : `error_norm_eq_L2`, `galerkin_gap_bridge`), intégrabilité/L² des PSWF, **Perron–Frobenius / Krein–Rutman** (`projectionCoeff_nonneg`), croissance de **Paley–Wiener / Hadamard / Titchmarsh** (`theta_hat_exp_type_uniform`, `Xi_complex_exp_type`). |
-| **e_2b** (5 axiomes) | **critère de positivité de Weil** `RH ⟺ Σ_v W_v(g∗g*) ≤ 0` et sa réalisation de Dirichlet–Lévy `M_λ ≥ 0` (`weilOpP_nonneg`), **formule explicite + PNT** (`aOperatorNorm_le_4lam` ; la formalisation de la formule explicite est bloquée par l'absence dans mathlib de l'ensemble des zéros `Σ_ρ`, de sa sommation symétrique, de la densité `N(T)` et de la sommation de Perron — [README](axioms-full.md) §3, lignes 298–301), **Kato VI** (auto-adjonction), **Plancherel + Thm 6.4** (`prolateDefect_le_fact64`). |
+| **e_2b** (5 axiomes) | **critère de positivité de Weil** `RH ⟺ Σ_v W_v(g∗g*) ≤ 0` et sa réalisation de Dirichlet–Lévy `M_λ ≥ 0` (`weilOpP_nonneg`), **formule explicite + PNT** (`aOperatorNorm_le_4lam` ; la formalisation de la formule explicite est bloquée par l'absence dans mathlib de l'ensemble des zéros `Σ_ρ`, de sa sommation symétrique, de la densité `N(T)` et de la sommation de Perron — [README](README.md) §3, lignes 298–301), **Kato VI** (auto-adjonction), **Plancherel + Thm 6.4** (`prolateDefect_le_fact64`). |
 
 Les références ci-dessous proviennent des docstrings `**Réf.**` de
-[`RiemannHypothesis/Axioms.lean`](../RiemannHypothesis/Axioms.lean) (fichier qui
-centralise les 115 axiomes). Chaque entrée donne l'énoncé visé par l'axiome
+[`RiemannHypothesis/Axioms.lean`](RiemannHypothesis/Axioms.lean) (fichier qui
+centralise les 114 axiomes). Chaque entrée donne l'énoncé visé par l'axiome
 (`**Trad.**`) et la **source du théorème qu'il retient**, avec un lien
 hypertexte quand la source est en ligne.
 
@@ -133,7 +137,7 @@ hypertexte quand la source est en ligne.
 ## Notes
 
 - **Provenance.** Les 22 axiomes sont tous déclarés dans le fichier centralisé
-  [`RiemannHypothesis/Axioms.lean`](../RiemannHypothesis/Axioms.lean). Les
+  [`RiemannHypothesis/Axioms.lean`](RiemannHypothesis/Axioms.lean). Les
   docstrings `**Réf.**` / `**Trad.**` y portent la même information, enrichie du
   volet `**Simpl.**` (simplifications d'hypothèses).
 - **Répartition thématique** : Théorème 6.4 → 4 axiomes ; Stage 4 E3 → 10 ;

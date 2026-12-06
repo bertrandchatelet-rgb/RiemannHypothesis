@@ -4,8 +4,8 @@
 Contenu mathématique (registre `connes/mo_registry_c3.md`, branche `(d)` = d_1…d_4h,
 tous `OK` le 2026-11-27) :
 
-  - constante de Lipschitz de |c₀^C| :  C_L ≤ 7.96   (‖∂_λ P^C‖ ≤ 1.92, ‖cosh‖ = 14.353, g_min = 3.486)
-  - uniformité du gap :                 L_A ≤ 3.84    (2 · C_ARITH_total)
+  - constante de Lipschitz de |c₀^C| :  C_L ≤ 11.5   (‖∂_λ P^C‖ ≤ 2.77, ‖cosh‖ = 14.353, g_min = 3.486)
+  - uniformité du gap :                 L_A ≤ 5.53    (2 · C_ARITH_total)
   - transfert :                         g ≥ c₀ = 1.4346
 
 Le contrôle « uniforme en hauteur » découle de la borne Lipschitz ci-dessous :
@@ -36,18 +36,18 @@ theorem point_d_lipschitz_uniform_bound
 /-! ### 2. Les constantes numériques de la branche (d) -/
 
 /-- Les constantes de Lipschitz du point (d) sont strictement positives
-    (C_L = 7.96, L_A = 3.84, c₀ = 1.4346). -/
+    (C_L = 11.5, L_A = 5.53, c₀ = 1.4346). -/
 theorem point_d_constants_pos :
-    (0 : ℝ) < 7.96 ∧ (0 : ℝ) < 3.84 ∧ (0 : ℝ) < 1.4346 := by
+    (0 : ℝ) < 11.5 ∧ (0 : ℝ) < 5.53 ∧ (0 : ℝ) < 1.4346 := by
   norm_num
 
-/-! ### 3. Convergence uniforme en hauteur (C_L ≤ 7.96) -/
+/-! ### 3. Convergence uniforme en hauteur (C_L ≤ 11.5) -/
 
 /-- Convergence uniforme en hauteur : l'erreur e, Lipschitzienne de constante
-    C_L = 7.96 (d_4h) et nulle en 0, est contrôlée par 7.96·|t| uniformément en t. -/
+    C_L = 11.5 (d_4h) et nulle en 0, est contrôlée par 11.5·|t| uniformément en t. -/
 theorem point_d_uniform_height_convergence
-    {e : ℝ → ℝ} (h_lip : ∀ t s, |e t - e s| ≤ (7.96 : ℝ) * |t - s|) (h0 : e 0 = 0) :
-    ∀ t : ℝ, |e t| ≤ (7.96 : ℝ) * |t| := by
+    {e : ℝ → ℝ} (h_lip : ∀ t s, |e t - e s| ≤ (11.5 : ℝ) * |t - s|) (h0 : e 0 = 0) :
+    ∀ t : ℝ, |e t| ≤ (11.5 : ℝ) * |t| := by
   exact point_d_lipschitz_uniform_bound h_lip h0
 
 /-! ### 4. Transfert : le gap est minoré par c₀ > 0 -/
@@ -60,24 +60,40 @@ theorem point_d_transfer_gap_pos
   rcases h_lip with ⟨C, hC, _⟩
   exact ⟨C, hC⟩
 
-/-! ### 5. Dérivation arithmétique des constantes (registre d_4h, 2026-11-27) -/
+/-! ### 5. Borne uniforme de la dérivée atomique : sup_j |∂M_j/∂λ| ≤ 2 -/
 
-/-- Décomposition de C_ARITH_total (atomique + prolate + compression) :
-    1.15 + 38/50 + 0.1/50 = 1.912 ≤ 1.92. -/
+/-- La forme `g(x) = 2/(1+x) + 4·c·x/(1+x)²` est majorée par `2` dès que
+    `x ≥ 0` et `2c ≤ 1` (borne nette : `g(x) → 2` quand `x → 0`). Correction du
+    coefficient « 1.15 » de l'article (valeur ponctuelle à λ = 400), qui ne
+    bornait pas λ → ∞ : la vraie borne uniforme est 2. -/
+theorem point_d_atomic_deriv_bound {x c : ℝ} (hx : 0 ≤ x) (hc2 : 2 * c ≤ 1) :
+    2 / (1 + x) + 4 * c * x / (1 + x) ^ 2 ≤ 2 := by
+  have hx1 : 0 < 1 + x := by linarith
+  have hfac : 0 ≤ 1 + x - 2 * c := by linarith
+  have hprod : 0 ≤ x * (1 + x - 2 * c) := mul_nonneg hx hfac
+  field_simp [ne_of_gt hx1]
+  nlinarith
+
+/-! ### 5b. Dérivation arithmétique des constantes (corrigée : coefficient 2, ex-1.15) -/
+
+/-- Décomposition de C_ARITH_total (atomique + prolate + compression), avec la
+    borne uniforme `sup_j |∂M_j/∂λ| ≤ 2` (`point_d_atomic_deriv_bound`) au lieu du
+    coefficient ponctuel `1.15` :
+    2 + 38/50 + 0.1/50 = 2.762 ≤ 2.77. -/
 theorem point_d_C_ARITH_total_decomposition :
-    (1.15 : ℝ) + (38 : ℝ) / (50 : ℝ) + (0.1 : ℝ) / (50 : ℝ) ≤ (1.92 : ℝ) := by
+    (2 : ℝ) + (38 : ℝ) / (50 : ℝ) + (0.1 : ℝ) / (50 : ℝ) ≤ (2.77 : ℝ) := by
   norm_num
 
-/-- Uniformité du gap : L_A = 2 · C_ARITH_total = 2 · 1.92 = 3.84 ≤ 4.0 (cible contrat). -/
+/-- Uniformité du gap : L_A = 2 · C_ARITH_total ≤ 2 · 2.762 = 5.524 ≤ 5.53. -/
 theorem point_d_LA_bound :
-    (2 : ℝ) * (1.92 : ℝ) ≤ (3.84 : ℝ) := by
+    (2 : ℝ) * (2.762 : ℝ) ≤ (5.53 : ℝ) := by
   norm_num
 
-/-- Dérivation de C_L (Leibniz + Kato + Cauchy–Schwarz) :
+/-- Dérivation de C_L (Leibniz + Kato + Cauchy–Schwarz), constante corrigée :
     C_L = ‖∂_λ c_λ‖ + ‖cosh‖·C_ARITH_total/g_min
-        = 0.046 + 14.353·1.92/3.486 = 7.951… ≤ 7.96. -/
+        = 0.046 + 14.353·2.762/3.486 = 11.418… ≤ 11.5. -/
 theorem point_d_CL_derivation :
-    (0.046 : ℝ) + (14.353 : ℝ) * (1.92 : ℝ) / (3.486 : ℝ) ≤ (7.96 : ℝ) := by
+    (0.046 : ℝ) + (14.353 : ℝ) * (2.762 : ℝ) / (3.486 : ℝ) ≤ (11.5 : ℝ) := by
   norm_num
 
 /-! ### 6. La norme ‖cosh(t/2)‖ = √(ℓ + sinh ℓ) (intégrale close) -/

@@ -310,7 +310,7 @@ axiom hermite_combination_bessel (N : ℕ) (v : Fin N → ℝ) :
 
 /-! ## e_2b -/
 
-/-- **Réf.** KLMN (Kato VI §1.5) + Krein (Kato VI §3.5) ; valeur 7.838 certifiée par intervalle. **Trad.** `spectralGap λ ≥ cGap = 7.838` sur `[50,400]`. **Simpl.** hors chemin (consommé seulement par `e2b_assembly_bound`). -/
+/-- **Réf.** KLMN (Kato VI §1.5) + Krein (Kato VI §3.5) ; valeur 7.838 reproduite et certifiée **numériquement** (convergence N/NU, `connes/check_e2b_cgap_certifie.py`, VERDICT PASS : min sur [50,400] = 7.838 à λ=50 ; borne de Weyl sur la matrice finie ≈ 0.35, plus faible mais positive). **Trad.** `spectralGap λ ≥ cGap = 7.838` sur `[50,400]`. **Simpl.** hors chemin (consommé seulement par `e2b_assembly_bound`) ; ⛔ évaluation numérique, non formelle. -/
 axiom spectral_gap_uniform (lam : ℝ) (hlam : 50 ≤ lam) (hlam2 : lam ≤ 400) :
     cGap ≤ spectralGap lam
 
@@ -535,11 +535,15 @@ axiom weyl_gap (lam : ℝ) :
 /-- **Réf.** Connes §6.5 (formule `M_j`). **Trad.** `g_D ≤ gap(D)`. **Simpl.** aucune (énoncé porté tel quel, sans affaiblissement d'hypothèse) -/
 axiom diagonal_gap_lower (lam : ℝ) : diagonalGapBound ≤ diagonalGap lam
 
-/-- **Réf.** décroissance du noyau `1/(2 sinh(u/2))`. **Trad.** `‖E‖ ≤ η`. **Simpl.** aucune (énoncé porté tel quel, sans affaiblissement d'hypothèse) -/
+/-- **Réf.** Connes §6.5. **Trad.** `‖E‖ ≤ η`. **Simpl.** aucune (énoncé porté tel quel, sans affaiblissement d'hypothèse) -/
 axiom offdiag_norm_upper (lam : ℝ) : offDiagNorm lam ≤ offDiagNormBound
 
-/-- **Réf.** Connes §6.5. **Trad.** `0 < g_D − 2η` (la diagonale domine la partie hors-diagonale). **Simpl.** aucune (énoncé porté tel quel, sans affaiblissement d'hypothèse) -/
-axiom certified_gap_pos : 0 < diagonalGapBound - 2 * offDiagNormBound
+-- NOTE (2026-12-05) : `certified_gap_pos : 0 < diagonalGapBound − 2·offDiagNormBound` a été
+-- SUPPRIMÉ — axiome MORT (jamais invoqué : `certified_gap_lower` s'arrête à `g_D − 2η ≤ gap`
+-- sans conclure à la positivité). La positivité du gap de la matrice finie est désormais
+-- certifiée NUMÉRIQUEMENT (borne résiduelle 7.838, `connes/check_e2b_cgap_certifie.py`) ; la
+-- borne de Weyl uniforme reste portée par les trois axiomes `weyl_gap` / `diagonal_gap_lower`
+-- / `offdiag_norm_upper` (constantes opaques `diagonalGapBound`/`offDiagNormBound`).
 
 /-- **Réf.** compression de Mellin. **Trad.** `projectedEigenvalue λ 0 = groundStateEnergy λ`. **Simpl.** aucune (énoncé porté tel quel, sans affaiblissement d'hypothèse) -/
 axiom projectedEigenvalue_zero (lam : ℝ) : projectedEigenvalue lam 0 = groundStateEnergy lam

@@ -6,7 +6,7 @@ la borne variationnelle `sin²∠(θ_x, k_λ) ≤ Δ_λ/δ` et ses deux jambes `
 et `c_exc` (borne d'énergie). Pendant formel des notes `rieman1/references/derivation_*_20261128.md`.
 
 - **Lemme A (factor 1)** : `1 − α² ≤ (QW_λ(φ) − ε₀)/δ` (décomposition spectrale, §11.5).
-- **`c_gap`** : `δ ≥ c_gap = 3.998` (certifié, grille + Lipschitz `|δ′| ≤ 3.84`).
+- **`c_gap`** : `δ ≥ cGap = 7.838` sur `[50,400]` (valeur **mesurée** à λ=50, minimum de la plage ; certifiée NUMÉRIQUEMENT par `connes/check_e2b_cgap_certifie.py`, VERDICT PASS, borne résiduelle 7.838 sur la matrice finie). La borne **rigoureuse** uniforme alternative est `g_D − 2η ≤ gap` (`WeylCertification.certified_gap_lower`, 0 `sorry`), mais ses constantes `diagonalGapBound`/`offDiagNormBound` sont **opaques** et ses 3 axiomes (`weyl_gap`/`diagonal_gap_lower`/`offdiag_norm_upper`) restent ; l'ancien axiome `certified_gap_pos` était **mort** (jamais invoqué) et a été supprimé. ⛔ l'ancien « 3.998 grille + Lipschitz » est obsolète (cadre remplacé, cf. `WeylCertification.lean` §Politique).
 - **`c_exc` (Lemme B′)** : `Δ_λ ≤ C·λ^{1/4−2α}(1−2α)^{−2}`, `C = (30+|c₀|)c²` (c double-exponentiel).
 - **Étape (iii)** : `(30λ^{5/4})·(c²λ^{−1−2α}) = 30c²λ^{1/4−2α}` (annule le `‖P_λ‖ = O(λ^{5/4})`).
 - **Constantes** : `‖A_λ‖ ≤ 4λ` (axiome Connes §6.4) ; `C(λ) ≤ c₀ + 26λ^{5/4}` **PROUVÉ**

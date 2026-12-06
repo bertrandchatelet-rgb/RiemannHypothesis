@@ -139,8 +139,8 @@ theorem weilMatrix_rayleigh_ritz_dotProduct
 
 Les entrées diagonales décroissent en `j` ⇒ l'écart `weilEntry_j − weilEntry_{j+1} > 0`.
 C'est la borne inférieure structurelle du gap de la forme de Weil (la valeur numérique exacte
-`7.838` à λ=50,ℓ=log 50 requiert une certification par intervalle externe, cf.
-`connes/check_e2b_cgap_certifie.py` — ⛔ `norm_num` : `Real.log 50` est transcendant). -/
+`7.838` à λ=50,ℓ=log 50 requiert une certification numérique externe, cf.
+`connes/check_e2b_cgap_certifie.py` (VERDICT PASS) — ⛔ `norm_num` : `Real.log 50` est transcendant). -/
 theorem weilGap_consecutive_pos (lam ℓ : ℝ) (hlam : 1 < lam) (hℓ : 0 < ℓ) (j : ℕ) :
     0 < weilEntry lam ℓ j - weilEntry lam ℓ (j + 1) :=
   sub_pos.mpr (weilEntry_antitone lam ℓ hlam hℓ j)

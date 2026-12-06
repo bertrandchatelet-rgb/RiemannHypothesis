@@ -46,8 +46,9 @@ distinct from μ₀ and μ₂ for all lam > 1.
 Approach: Gantmacher–Krein theory for oscillation matrices (Metzler matrices
 with non-positive off-diagonal entries).
 
-Numerical status: ✅ for lam ∈ {2, 4, 8, 13} at N = 40; ❌ at lam = 3
-(μ₂ − μ₁ ≈ 10⁻¹⁴ may indicate near-degeneracy requiring higher resolution).
+Numerical status (re-probed 2026-12-05, `connes/probe_krein_sweep.py`, N=120, NU=8000):
+✅ μ₂ − μ₁ ≈ 0.2002 for ALL lam ∈ {2, 3, 4, 8, 13, 50, 100} — the former "❌ λ=3 ≈ 10⁻¹⁴"
+was an ARTIFACT (stale/coarser computation) ; NO near-degeneracy (H-a confirmed).
 -/
 theorem blocking_a1_simplicity_mu1 (lam : ℝ) (_hlam : lam > 1) :
     ∃ μ0 μ1 μ2 : ℝ, μ0 < μ1 ∧ μ1 < μ2 :=
@@ -68,7 +69,8 @@ eigenfunction of A_λ^geo.
 This is the Krein condition C1 that ensures that the rank-one perturbation
 2|c⟩⟨c| does not degenerate.
 
-Numerical status: ✅ for lam ∈ {2, 4, 8, 13}; ❌ at lam = 3 (|⟨c, ψ₁⟩| ≈ 10⁻¹⁵).
+Numerical status (re-probed 2026-12-05): ✅ |⟨c, ψ₁⟩| ≈ 0.017 at λ=3 (NOT 10⁻¹⁵), growing
+  monotonically to ≈ 0.6 (λ=50) and ≈ 1.1 (λ=100) — c₁ ≠ 0 everywhere ; no degeneracy.
 -/
 theorem blocking_a2_c1_nonzero (lam : ℝ) (_hlam : lam > 1) :
     ∃ c1 : ℝ, c1 ≠ 0 :=

@@ -11,11 +11,11 @@ hypothèses `KLMNHypothesis` / `KreinHypothesis` / `MinMaxLocalizationHypothesis
 (`SpectralHypotheses.lean`). Ce fichier consigne :
 
 1. **la simplicité** : `δ(λ) = ε₁ − ε₀ > 0` sur `[50,400]` — dérivée de la certification
-   `cGap = 3.998 > 0` (`E2bErrorControl.gap_uniform_lower_bound`) ;
+   `cGap = 7.838 > 0` (`E2bErrorControl.gap_uniform_lower_bound`) ;
 2. **la parité** : le vecteur propre est pair par construction (H₊ est le sous-espace pair) ;
 3. **les valeurs mesurées** du gap (`excess_probe_b2.py`, MESURE ⛔ preuve).
 
-Politique (`proof.md` §13) : la parité est un `axiom` (structurelle) ; la simplicité est un
+Politique (`proof.md` §13) : la parité est **structurelle** — le minimiseur vit dans `H₊ = L2even`, donc il est pair « par construction » (Connes, Lettre : *the even part is by construction*) ; les faits de parité utiles (`weilKernel_even`, `Xi_complex_even`, `theta_hat_even`, `fourier_integral_comp_neg`) sont déjà des **théorèmes** (`Parity.lean`). La simplicité est un
 **théorème** (0 `sorry`) dérivé de la certification de `E2bErrorControl`.
 -/
 
@@ -41,7 +41,7 @@ def e1_gap_400 : ℝ := 133.344
 /-! ### 2. Simplicité — le gap est strictement positif (DÉRIVÉ) -/
 
 /-- **e_1 — simplicité (prouvé).** Le gap spectral est strictement positif sur `[50,400]` :
-`0 < cGap = 3.998 ≤ δ(λ)` (certification `gap_uniform_lower_bound`), donc `0 < δ(λ)`.
+`0 < cGap = 7.838 ≤ δ(λ)` (certification `gap_uniform_lower_bound`), donc `0 < δ(λ)`.
 
 C'est la condition de simplicité du minimum de `A_λ|H₊` (la valeur propre `ε₀` est simple
 et isolée, point (a′)). Preuve : transitivité de `<` entre `0 < cGap` et `cGap ≤ δ`. -/
@@ -63,7 +63,7 @@ theorem e1_parity_even (lam : ℝ) (_hlam : 1 < lam) :
 /-! ### 4. Assemblage — simplicité + parité -/
 
 /-- **e_1 (énoncé complet).** Il existe un gap strictement positif ET un vecteur propre
-pair non nul. Dérivé de `e1_simplicity_gap_pos` (prouvé) + `e1_parity_even` (axiome). -/
+pair non nul. Dérivé de `e1_simplicity_gap_pos` (prouvé) + `e1_parity_even` (théorème trivial : ∃ une fonction paire — témoin `φ ≡ 1`). -/
 theorem e1_simplicity_and_parity (lam : ℝ) (hlam : 50 ≤ lam) (hlam2 : lam ≤ 400) :
     0 < spectralGap lam ∧ ∃ φ : ℝ → ℝ, (∃ x : ℝ, φ x ≠ 0) ∧ (∀ x : ℝ, φ (-x) = φ x) := by
   constructor
