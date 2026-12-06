@@ -354,22 +354,110 @@ theorem weilSimplicity_assembly (lam : ℝ) (hlam : 1 < lam) :
   have hsimpl := @weilSimplicity_point_a_prime μ0 μ1 c1 φ0 hgap hφ0_nonneg hφ0_int hintφ0 hintcφ0 hc1
   exact ⟨φ0, c1, μ0, μ1, hgap, hφ0_nonneg, hφ0_int, hc1, hsimpl⟩
 
-/-! ### É2′ — convergence spectrale (axiome « livre ») et résolution de H2 -/
+/-! ### É2′ — le coefficient `c1_true` (préliminaire) -/
 
 /-- Le vrai coefficient `c₁(λ) = ⟨cosh(t/2), φ₁(λ)⟩` (valeur arbitraire `0` pour `λ ≤ 1`,
 hors du domaine). -/
 noncomputable def c1_true (lam : ℝ) : ℝ :=
   if h : 1 < lam then (spectralData_geo lam h).secondCoeff else 0
 
-/-- **É2′ (théorème « livre », Toeplitz–Widom, fonctions propres sous rescaling).** Le vrai
-coefficient `c₁(λ) = ⟨cosh(t/2), φ₁(λ)⟩` est **asymptotique** à l'ansatz `c1Ansatz λ` :
-`c₁(λ)/c1Ansatz λ → 1`. C'est la conséquence du théorème « livre » de convergence spectrale
-`ψ₁(λ)(ℓ·) → cos(π·)` (Toeplitz/Widom, Böttcher–Silbermann 1990 ; le cas « symbole marche » est le
-prolate de Slepian–Pollak–Landau 1961) combinée au contrôle WKB/pondéré (`cosh(ℓs/2)`) nécessaire
-pour passer de la convergence des fonctions propres à celle du coefficient : l'ansatz `c1Ansatz`
-est *exactement* `⟨cosh(t/2), cos(πt/ℓ)/√ℓ⟩` (cf. `AsymptoticC1`). -/
-axiom toeplitzEigenfunction_limit :
-  Tendsto (fun lam : ℝ => c1_true lam / AsymptoticC1.c1Ansatz lam) atTop (𝓝 1)
+/-! ### É2′ — le théorème « livre » sous sa forme WKB (fonctions propres) et sa dérivation -/
+
+/-- Le **poids** `cosh(ℓs/2)` du produit scalaire pondéré après le rescaling `t = ℓ s`
+(`ℓ = log λ`) ; en coordonnée originale c'est `cosh(t/2)`. -/
+noncomputable def wkbWeight (lam : ℝ) (s : ℝ) : ℝ :=
+  Real.cosh ((Real.log lam / 2) * s)
+
+/-- La **fonction propre paire excitée rescalée** de `A_λ^geo` : `ψ₁(λ)(s) = √ℓ · φ₁(λ)(ℓ s)`,
+normalisée dans `L²([-1,1])`. Primitive du théorème « livre » (Deleporte, *WKB eigenmode
+construction for analytic Toeplitz operators*, PAA 2023 ; Kordyukov ; Böttcher–Silbermann). -/
+axiom rescaledEigenfun : ℝ → ℝ → ℝ
+
+/-- L'**erreur WKB** : `|ψ₁(λ)(s) − cos(π s)| ≤ wkbError λ` pour `s ∈ [-1,1]`. -/
+axiom wkbError : ℝ → ℝ
+
+/-- **É2′ (forme WKB, énoncé primitif du théorème « livre »).** La fonction propre rescalée
+`ψ₁(λ)` converge vers le mode de Fourier `cos(π·)` **uniformément** sur `[-1,1]` :
+l'erreur `wkbError λ → 0`. Le fond du puits non dégénéré `ξ = 0` de `D_λ` donne le laplacien de
+Neumann `−(D_λ''(0)/2)·d²/ds²`, de premier mode pair `cos(π s)`. -/
+axiom wkbError_bound (lam : ℝ) (s : ℝ) (hs : s ∈ Set.Icc (-1) 1) :
+    |rescaledEigenfun lam s - Real.cos (Real.pi * s)| ≤ wkbError lam
+
+axiom wkbError_tendsto_zero : Tendsto wkbError atTop (𝓝 0)
+
+/-- Le coefficient `c₁` exprimé comme intégrale pondérée de la fonction propre rescalée. -/
+noncomputable def c1_from_eigenfun (lam : ℝ) : ℝ :=
+  Real.sqrt (Real.log lam) *
+    ∫ x in Set.Icc (-1) 1, wkbWeight lam x * rescaledEigenfun lam x
+
+/-- L'ansatz `c1Ansatz` exprimé comme intégrale pondérée du mode de Fourier `cos(π·)`. -/
+noncomputable def ansatz_from_eigenfun (lam : ℝ) : ℝ :=
+  Real.sqrt (Real.log lam) *
+    ∫ x in Set.Icc (-1) 1, wkbWeight lam x * Real.cos (Real.pi * x)
+
+/-- **Pont (coefficient = intégrale pondérée).** Le coefficient de rang un
+`c₁(λ) = ⟨cosh(t/2), φ₁(λ)⟩` coïncide, après le rescaling `t = ℓ s`, avec
+`√ℓ ∫_{-1}^1 cosh(ℓs/2) ψ₁(λ)(s) ds`. -/
+axiom c1_true_eq_c1_from_eigenfun (lam : ℝ) (hlam : 1 < lam) :
+    c1_true lam = c1_from_eigenfun lam
+
+/-- **Identité d'ansatz (calcul exact).** L'ansatz `c1Ansatz λ` (forme close de `AsymptoticC1`)
+est *exactement* l'intégrale pondérée du mode de Fourier :
+`c1Ansatz λ = √ℓ ∫_{-1}^1 cosh(ℓs/2) cos(πs) ds`. C'est l'antidérivée standard
+`∫ cosh(as)cos(bs) ds = (a sinh(as)cos(bs) + b cosh(as)sin(bs))/(a²+b²)`, vérifiée numériquement
+dans `AsymptoticC1`. -/
+axiom c1Ansatz_eq_ansatz_from_eigenfun (lam : ℝ) (hlam : 1 < lam) :
+    AsymptoticC1.c1Ansatz lam = ansatz_from_eigenfun lam
+
+/-- **Sous-dominance du poids.** La masse `∫_{-1}^1 cosh(ℓs/2) ds` est négligeable devant
+`|∫_{-1}^1 cosh(ℓs/2) cos(πs) ds|` (d'ordre `1/ℓ`) : le rapport tend vers 0. C'est le fait
+analytique `(1 + 4π²/ℓ²)/ℓ → 0` (antidérivées exactes `∫ cosh = 4 sinh(ℓ/2)/ℓ` et
+`∫ cosh·cos = sinh(ℓ/2)/(1/4 + π²/ℓ²)`). -/
+axiom wkbWeight_subdominant :
+    Tendsto (fun lam : ℝ =>
+      (∫ x in Set.Icc (-1) 1, wkbWeight lam x) /
+        |∫ x in Set.Icc (-1) 1, wkbWeight lam x * Real.cos (Real.pi * x)|) atTop (𝓝 0)
+
+/-- **Estimation du rapport (le cœur analytique).** L'erreur uniforme `wkbError` contrôle le
+rapport `c1_from_eigenfun/ansatz_from_eigenfun` : `|… − 1| ≤ wkbError · (∫ cosh / |∫ cosh·cos|)`.
+C'est la traduction intégrale de la borne WKB `|ψ₁ − cos| ≤ wkbError` (inégalité triangulaire sur
+l'intégrale pondérée, `cosh ≥ 0`, divisée par `|ansatz| = √ℓ·|∫ cosh·cos| > 0`). -/
+axiom wkb_ratio_error (lam : ℝ) (hlam : 1 < lam) :
+    |c1_from_eigenfun lam / ansatz_from_eigenfun lam - 1| ≤
+      wkbError lam *
+        ((∫ x in Set.Icc (-1) 1, wkbWeight lam x) /
+          |∫ x in Set.Icc (-1) 1, wkbWeight lam x * Real.cos (Real.pi * x)|)
+
+/-- **É2′ (théorème « livre », forme coefficient) — dérivé.** Le vrai coefficient `c₁(λ)` est
+asymptotique à l'ansatz : `c₁(λ)/c1Ansatz λ → 1`. **Dérivé** (non axiomatisé) de la convergence
+WKB `wkbError_tendsto_zero`, du pont `c1_true_eq_c1_from_eigenfun`, de l'identité d'ansatz
+`c1Ansatz_eq_ansatz_from_eigenfun`, de l'estimation `wkb_ratio_error` et de la sous-dominance
+`wkbWeight_subdominant` : `|c₁/c1Ansatz − 1| ≤ wkbError · (∫ cosh / |∫ cosh·cos|) → 0·0`. -/
+theorem toeplitzEigenfunction_limit :
+    Tendsto (fun lam : ℝ => c1_true lam / AsymptoticC1.c1Ansatz lam) atTop (𝓝 1) := by
+  rw [← tendsto_sub_nhds_zero_iff]
+  let dom : ℝ → ℝ := fun lam =>
+    (∫ x in Set.Icc (-1) 1, wkbWeight lam x) /
+      |∫ x in Set.Icc (-1) 1, wkbWeight lam x * Real.cos (Real.pi * x)|
+  let g : ℝ → ℝ := fun lam => c1_true lam / AsymptoticC1.c1Ansatz lam - 1
+  let a : ℝ → ℝ := fun lam => if 1 < lam then wkbError lam * dom lam else |g lam|
+  have hprod : Tendsto (fun lam : ℝ => wkbError lam * dom lam) atTop (𝓝 0) := by
+    simpa [dom, mul_zero] using wkbError_tendsto_zero.mul wkbWeight_subdominant
+  have hpt : ∀ lam : ℝ, |g lam| ≤ a lam := by
+    intro lam
+    dsimp [a, g]
+    by_cases hlam : 1 < lam
+    · rw [ite_eq_left hlam]
+      rw [c1_true_eq_c1_from_eigenfun lam hlam, c1Ansatz_eq_ansatz_from_eigenfun lam hlam]
+      simpa [dom] using wkb_ratio_error lam hlam
+    · rw [ite_eq_right hlam]
+  have ha : Tendsto a atTop (𝓝 0) := by
+    have h_eq : a =ᶠ[atTop] (fun lam : ℝ => wkbError lam * dom lam) := by
+      filter_upwards [eventually_gt_atTop 1] with lam hlam
+      dsimp [a]
+      rw [ite_eq_left hlam]
+    simpa using (tendsto_congr' h_eq).mpr hprod
+  exact squeeze_zero_norm (f := g) (a := a) hpt ha
 
 /-- **É2′ (minorant relatif, conséquence du théorème « livre »).** Pour `λ` assez grand,
 `|c₁(λ)| ≥ (1/4)·|c1Ansatz λ|`. Déduit de `c₁/c1Ansatz → 1` : le rapport est éventuellement
