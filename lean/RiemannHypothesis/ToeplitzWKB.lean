@@ -22,6 +22,7 @@ import RiemannHypothesis.DirichletLevy
 open Real
 open Set
 open Filter
+open MeasureTheory
 open scoped Topology
 
 namespace DirichletLevy
@@ -53,17 +54,64 @@ axiom deleporte_wkb_eigenmode (a : ℝ → ℝ → ℝ)
 noncomputable def dirichletLevyFamily (lam : ℝ) (ξ : ℝ) : ℝ :=
   if h : 1 < lam then dirichletLevySymbol lam h ξ else 0
 
-/-- **Puits non dégénéré en `0`.** Le symbole `D_λ` est pair (`Re ψ(1/4+iξ/2)` et `cos` sont
-pairs en `ξ`), donc `D_λ'(0) = 0` ; et l'identité de Dirichlet–Lévy
-`D_λ(ξ) + C(λ) = ∫(1 − cos ξt) dM_λ(t)` donne `D_λ''(0) = ∫ t² dM_λ(t) > 0`. -/
-axiom dirichletLevySymbol_well (lam : ℝ) (hlam : 1 < lam) :
-    HasDerivAt (dirichletLevySymbol lam hlam) (0) 0 ∧
-      0 < secondDerivAt (dirichletLevySymbol lam hlam) 0
+/-- **Parité ⟹ dérivée nulle en `0`.** Si `f` est paire (`f x = f (−x)`) et dérivable en `0`,
+alors `f'(0) = 0`. -/
+theorem deriv_zero_of_even {f : ℝ → ℝ} {c : ℝ}
+    (heven : ∀ x, f x = f (-x)) (hdiff : HasDerivAt f c 0) : c = 0 := by
+  have hneg : HasDerivAt (fun x => f (-x)) (c * (-1)) 0 := by
+    have hc0 : HasDerivAt f c ((-(0 : ℝ))) := by simpa using hdiff
+    exact HasDerivAt.comp (0 : ℝ) hc0 (hasDerivAt_neg (0 : ℝ))
+  have heq : f = fun x => f (-x) := funext heven
+  have hneg' : HasDerivAt f (c * (-1)) 0 := by
+    rw [heq]
+    exact hneg
+  have hunique : c = c * (-1) := HasDerivAt.unique hdiff hneg'
+  linarith
 
-/-- **La valeur minimale du symbole.** `D_λ(0) = −C(λ)` (le fond du puits) : c'est l'évaluation
-en `ξ = 0` de l'identité `D_λ(ξ) + C(λ) = ∫(1 − cos ξt) dM_λ(t)`. -/
-axiom dirichletLevySymbol_zero (lam : ℝ) (hlam : 1 < lam) :
-    dirichletLevySymbol lam hlam 0 = -levyConstant lam hlam
+/-- **La parité de `D_λ`.** `D_λ(ξ) = D_λ(−ξ)` : `Re ψ(1/4+iξ/2)` est pair en `ξ` (par
+conjugaison `ψ(conj z) = conj ψ(z)`) et `cos(ξ log n)` est pair. -/
+axiom dirichletLevySymbol_even (lam : ℝ) (hlam : 1 < lam) (ξ : ℝ) :
+    dirichletLevySymbol lam hlam ξ = dirichletLevySymbol lam hlam (-ξ)
+
+/-- **La dérivabilité de `D_λ` en `0`.** Le symbole `D_λ` (digamma) est lisse au voisinage de
+`0` : il existe `c` tel que `HasDerivAt D_λ c 0`. -/
+axiom dirichletLevySymbol_differentiable (lam : ℝ) (hlam : 1 < lam) :
+    ∃ c : ℝ, HasDerivAt (dirichletLevySymbol lam hlam) c 0
+
+/-- **La dérivée seconde au puits.** `0 < D_λ''(0)` : par dérivation sous l'intégrale de
+l'identité `D_λ(ξ) + C(λ) = ∫(1−cos ξt) dM_λ(t)`, on a `D_λ''(0) = ∫ t² dM_λ(t) > 0` (la mesure
+`M_λ` charge `t ≠ 0`). -/
+axiom dirichletLevySymbol_second_deriv_pos (lam : ℝ) (hlam : 1 < lam) :
+    0 < secondDerivAt (dirichletLevySymbol lam hlam) 0
+
+/-- **`D_λ'(0) = 0`.** Dérivé de la parité (`dirichletLevySymbol_even`) et de la dérivabilité
+(`dirichletLevySymbol_differentiable`) via `deriv_zero_of_even`. -/
+theorem dirichletLevySymbol_deriv_zero (lam : ℝ) (hlam : 1 < lam) :
+    HasDerivAt (dirichletLevySymbol lam hlam) (0) 0 := by
+  rcases dirichletLevySymbol_differentiable lam hlam with ⟨c, hc⟩
+  have hz : c = 0 := deriv_zero_of_even (dirichletLevySymbol_even lam hlam) hc
+  simpa [hz] using hc
+
+/-- **La valeur minimale du symbole.** `D_λ(0) = −C(λ)` : c'est l'identité de Dirichlet–Lévy
+`D_λ(ξ) + C(λ) = ∫(1−cos ξt) dM_λ(t)` évaluée en `ξ = 0`, où `1 − cos 0 = 0`. -/
+theorem dirichletLevySymbol_zero (lam : ℝ) (hlam : 1 < lam) :
+    dirichletLevySymbol lam hlam 0 = -levyConstant lam hlam := by
+  have h := dirichletLevy_identity lam hlam 0
+  have hzero : ∫ t : ℝ, (1 - Real.cos (0 * t)) ∂ levyMeasure lam hlam = 0 := by
+    have hintegrand : (fun t : ℝ => 1 - Real.cos (0 * t)) = fun _ : ℝ => (0 : ℝ) := by
+      funext t
+      rw [zero_mul, Real.cos_zero]
+      norm_num
+    rw [hintegrand, integral_zero]
+  rw [hzero] at h
+  linarith
+
+/-- **Puits non dégénéré en `0`** : `D_λ'(0) = 0` et `0 < D_λ''(0)`. Dérivé de
+`dirichletLevySymbol_deriv_zero` et `dirichletLevySymbol_second_deriv_pos`. -/
+theorem dirichletLevySymbol_well (lam : ℝ) (hlam : 1 < lam) :
+    HasDerivAt (dirichletLevySymbol lam hlam) (0) 0 ∧
+      0 < secondDerivAt (dirichletLevySymbol lam hlam) 0 :=
+  ⟨dirichletLevySymbol_deriv_zero lam hlam, dirichletLevySymbol_second_deriv_pos lam hlam⟩
 
 /-! ### L'instance pour `D_λ` (dérivée du théorème général) -/
 
