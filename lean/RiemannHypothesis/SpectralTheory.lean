@@ -284,6 +284,71 @@ theorem kreinSecular2_unique_root {μ0 μ1 c0 c1 : ℝ}
         (kreinSecular2_strictMonoOn hgap hc0) hz hy_mem hgt
     linarith [hmono, hz0, hy0]
 
+/-! ## Lemma 8.2(iii) — le repli quadratique (`c₁ = 0`) -/
+
+/-- **Racine explicite (c₁ = 0).** Si `1 + 2c₀²/(μ₀−z) = 0` et `μ₀ − z ≠ 0`, alors
+`z = μ₀ + 2c₀²`. -/
+lemma kreinSecular2_root_eq_of_eq_zero {μ0 c0 z : ℝ}
+    (hz0 : 1 + 2 * c0 ^ 2 / (μ0 - z) = 0) (hzμ0 : μ0 - z ≠ 0) :
+    z = μ0 + 2 * c0 ^ 2 := by
+  have h1 : 2 * c0 ^ 2 / (μ0 - z) = -1 := by nlinarith [hz0]
+  rw [div_eq_iff hzμ0] at h1
+  nlinarith
+
+/-- **Lemma 8.2(iii) — le repli quadratique (existence).** Si `c₁ = 0` mais la condition
+quadratique `c₀² < (μ₁−μ₀)/2` tient (forme suffisante), la fonction séculaire dégénérée
+`F(z) = 1 + 2c₀²/(μ₀−z)` a une racine (explicite `z = μ₀ + 2c₀²`) dans `(μ₀, μ₁)`. -/
+theorem kreinSecular2_exists_root_c1_zero {μ0 μ1 c0 : ℝ}
+    (_hgap : μ0 < μ1) (hc0 : c0 ≠ 0) (hquad : c0 ^ 2 < (μ1 - μ0) / 2) :
+    ∃ z : ℝ, z ∈ Set.Ioo μ0 μ1 ∧ 1 + 2 * c0 ^ 2 / (μ0 - z) = 0 := by
+  have h2c0 : 0 < 2 * c0 ^ 2 := mul_pos two_pos (sq_pos_of_ne_zero hc0)
+  refine ⟨μ0 + 2 * c0 ^ 2, ?_, ?_⟩
+  · constructor
+    · nlinarith
+    · nlinarith [hquad]
+  · have hdiv : 2 * c0 ^ 2 / (-(2 * c0 ^ 2)) = -1 := by
+      rw [div_neg (2 * c0 ^ 2), div_self (ne_of_gt h2c0)]
+    have hden : μ0 - (μ0 + 2 * c0 ^ 2) = -(2 * c0 ^ 2) := by ring
+    rw [hden, hdiv]
+    norm_num
+
+/-- **Lemma 8.2(iii) — le repli quadratique (unicité).** Même énoncé, racine unique. -/
+theorem kreinSecular2_unique_root_c1_zero {μ0 μ1 c0 : ℝ}
+    (hgap : μ0 < μ1) (hc0 : c0 ≠ 0) (hquad : c0 ^ 2 < (μ1 - μ0) / 2) :
+    ∃! z : ℝ, z ∈ Set.Ioo μ0 μ1 ∧ 1 + 2 * c0 ^ 2 / (μ0 - z) = 0 := by
+  rcases kreinSecular2_exists_root_c1_zero hgap hc0 hquad with ⟨z, hz, hz0⟩
+  refine ⟨z, ⟨hz, hz0⟩, ?_⟩
+  intro y hy
+  have hy_mem := hy.1
+  have hy0 := hy.2
+  have hz_eq : z = μ0 + 2 * c0 ^ 2 := by
+    have hzμ0 : μ0 - z ≠ 0 := by nlinarith [hz.1]
+    exact kreinSecular2_root_eq_of_eq_zero hz0 hzμ0
+  have hy_eq : y = μ0 + 2 * c0 ^ 2 := by
+    have hyμ0 : μ0 - y ≠ 0 := by nlinarith [hy_mem.1]
+    exact kreinSecular2_root_eq_of_eq_zero hy0 hyμ0
+  exact hy_eq.trans hz_eq.symm
+
+/-- **Point (a′) — repli quadratique (`c₁ = 0`).** Si le second coefficient de rang un est
+dégénéré (`c₁ = 0`) mais que la condition quadratique `c₀² < (μ₁−μ₀)/2` tient (forme suffisante de
+Lemma 8.2(iii)), la fonction séculaire a quand même une **unique** racine dans `(μ₀, μ₁)` : le
+minimum de `A_λ|H₊` reste simple et isolé. C'est la version de `weilSimplicity_point_a_prime` qui
+**ne requiert pas** `c₁ ≠ 0`, couvrant les λ exceptionnels finis. -/
+theorem weilSimplicity_point_a_prime_c1_zero {μ0 μ1 : ℝ} (φ0 : ℝ → ℝ)
+    (hgap : μ0 < μ1)
+    (hφ0_nonneg : ∀ t, 0 ≤ φ0 t)
+    (hφ0_int : 0 < ∫ t, φ0 t)
+    (hintφ0 : Integrable φ0)
+    (hintcφ0 : Integrable (fun t => Real.cosh (t / 2) * φ0 t))
+    (hquad : (∫ t, Real.cosh (t / 2) * φ0 t) ^ 2 < (μ1 - μ0) / 2) :
+    ∃! z : ℝ, z ∈ Set.Ioo μ0 μ1 ∧
+      1 + 2 * (∫ t, Real.cosh (t / 2) * φ0 t) ^ 2 / (μ0 - z) = 0 := by
+  have hc0_pos : 0 < ∫ t, Real.cosh (t / 2) * φ0 t :=
+    integral_pos_of_one_le_mul_nonneg (c := fun t => Real.cosh (t / 2)) (φ := φ0)
+      cosh_half_ge_one hφ0_nonneg hintφ0 hintcφ0 hφ0_int
+  have hc0 : (∫ t, Real.cosh (t / 2) * φ0 t) ≠ 0 := ne_of_gt hc0_pos
+  exact kreinSecular2_unique_root_c1_zero hgap hc0 hquad
+
 /-- **Point (a′) — simplicité et isolement du minimum (assemblage final).**
 
 Hypothèses (les données spectrales de `A_λ^geo|H₊`, à fournir séparément par la
