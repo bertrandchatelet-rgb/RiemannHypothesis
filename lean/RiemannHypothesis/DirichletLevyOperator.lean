@@ -36,6 +36,7 @@ The symbol `D_λ(ξ)` and the Dirichlet–Lévy identity
 
 import Mathlib
 import RiemannHypothesis.DirichletLevy
+import RiemannHypothesis.ToeplitzWKB
 import RiemannHypothesis.FormTheory
 import RiemannHypothesis.SpectralTheory
 import RiemannHypothesis.AsymptoticC1
@@ -369,21 +370,34 @@ noncomputable def wkbWeight (lam : ℝ) (s : ℝ) : ℝ :=
   Real.cosh ((Real.log lam / 2) * s)
 
 /-- La **fonction propre paire excitée rescalée** de `A_λ^geo` : `ψ₁(λ)(s) = √ℓ · φ₁(λ)(ℓ s)`,
-normalisée dans `L²([-1,1])`. Primitive du théorème « livre » (Deleporte, *WKB eigenmode
-construction for analytic Toeplitz operators*, PAA 2023 ; Kordyukov ; Böttcher–Silbermann). -/
-axiom rescaledEigenfun : ℝ → ℝ → ℝ
+normalisée dans `L²([-1,1])`. Fournie par le théorème « livre » de Deleporte (cf. `ToeplitzWKB`) :
+c'est l'instance `dirichletLevy_wkb_convergence` pour le symbole `D_λ`. -/
+noncomputable def rescaledEigenfun : ℝ → ℝ → ℝ :=
+  Classical.choose (Classical.choose_spec dirichletLevy_wkb_convergence)
 
-/-- L'**erreur WKB** : `|ψ₁(λ)(s) − cos(π s)| ≤ wkbError λ` pour `s ∈ [-1,1]`. -/
-axiom wkbError : ℝ → ℝ
+/-- L'**erreur WKB** : `|ψ₁(λ)(s) − cos(π s)| ≤ wkbError λ` pour `s ∈ [-1,1]`, `λ > 1`. -/
+noncomputable def wkbError : ℝ → ℝ :=
+  Classical.choose dirichletLevy_wkb_convergence
 
-/-- **É2′ (forme WKB, énoncé primitif du théorème « livre »).** La fonction propre rescalée
-`ψ₁(λ)` converge vers le mode de Fourier `cos(π·)` **uniformément** sur `[-1,1]` :
-l'erreur `wkbError λ → 0`. Le fond du puits non dégénéré `ξ = 0` de `D_λ` donne le laplacien de
-Neumann `−(D_λ''(0)/2)·d²/ds²`, de premier mode pair `cos(π s)`. -/
-axiom wkbError_bound (lam : ℝ) (s : ℝ) (hs : s ∈ Set.Icc (-1) 1) :
-    |rescaledEigenfun lam s - Real.cos (Real.pi * s)| ≤ wkbError lam
+/-- **É2′ (forme WKB).** La fonction propre rescalée `ψ₁(λ)` converge vers le mode de Fourier
+`cos(π·)` **uniformément** sur `[-1,1]` (pour `λ > 1`) : l'erreur `wkbError λ → 0`. Le fond du puits
+non dégénéré `ξ = 0` de `D_λ` donne le laplacien de Neumann `−(D_λ''(0)/2)·d²/ds²`, de premier mode
+pair `cos(π s)`. **Dérivé** du théorème général de Deleporte (cf. `ToeplitzWKB`). -/
+theorem wkbConvergenceFacts :
+    Tendsto wkbError atTop (𝓝 0) ∧
+    ∀ lam : ℝ, 1 < lam → ∀ s : ℝ, s ∈ Set.Icc (-1) 1 →
+      |rescaledEigenfun lam s - Real.cos (Real.pi * s)| ≤ wkbError lam := by
+  dsimp [wkbError, rescaledEigenfun]
+  exact Classical.choose_spec (Classical.choose_spec dirichletLevy_wkb_convergence)
 
-axiom wkbError_tendsto_zero : Tendsto wkbError atTop (𝓝 0)
+/-- La borne WKB ponctuelle (pour `λ > 1`). -/
+theorem wkbError_bound (lam : ℝ) (hlam : 1 < lam) (s : ℝ) (hs : s ∈ Set.Icc (-1) 1) :
+    |rescaledEigenfun lam s - Real.cos (Real.pi * s)| ≤ wkbError lam :=
+  wkbConvergenceFacts.2 lam hlam s hs
+
+/-- L'erreur WKB tend vers `0`. -/
+theorem wkbError_tendsto_zero : Tendsto wkbError atTop (𝓝 0) :=
+  wkbConvergenceFacts.1
 
 /-- Le coefficient `c₁` exprimé comme intégrale pondérée de la fonction propre rescalée. -/
 noncomputable def c1_from_eigenfun (lam : ℝ) : ℝ :=
